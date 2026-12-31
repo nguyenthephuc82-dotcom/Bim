@@ -1,11 +1,11 @@
 // Các bộ màu có sẵn. Mọi màn hình (trừ Player) lấy màu từ đây qua theme.colors.
 // Thêm bộ màu mới: thêm id vào ThemePresetId, thêm một mục vào PRESETS và tên vào PRESET_ORDER.
 
-export type ThemePresetId = 'dark' | 'light' | 'green' | 'ocean' | 'latte' | 'snow' | 'sakura' | 'meteor' | 'starry' | 'aurora' | 'smoke' | 'cover';
+export type ThemePresetId = 'strawberry' | 'milktea' | 'matcha' | 'sunset' | 'cyber' | 'dark' | 'light' | 'green' | 'ocean' | 'latte' | 'snow' | 'sakura' | 'meteor' | 'starry' | 'aurora' | 'smoke' | 'cover';
 
 // Các bộ có hiệu ứng nền chạy liên tục (bật/tắt bằng công tắc Hiệu ứng nền, nhớ riêng từng bộ)
-export type AmbientPresetId = 'snow' | 'green' | 'ocean' | 'latte' | 'sakura' | 'meteor' | 'starry' | 'aurora' | 'smoke';
-export const AMBIENT_PRESETS: AmbientPresetId[] = ['snow', 'green', 'ocean', 'latte', 'sakura', 'meteor', 'starry', 'aurora', 'smoke'];
+export type AmbientPresetId = 'strawberry' | 'milktea' | 'matcha' | 'sunset' | 'cyber' | 'snow' | 'green' | 'ocean' | 'latte' | 'sakura' | 'meteor' | 'starry' | 'aurora' | 'smoke';
+export const AMBIENT_PRESETS: AmbientPresetId[] = ['strawberry', 'milktea', 'matcha', 'sunset', 'cyber', 'snow', 'green', 'ocean', 'latte', 'sakura', 'meteor', 'starry', 'aurora', 'smoke'];
 
 export interface Palette {
   bg: string; // nền của app
@@ -26,6 +26,96 @@ export interface Palette {
 }
 
 export const PRESETS: Record<ThemePresetId, Palette> = {
+  // MochiMusic: Dâu Kem Pastel ngọt ngào
+  strawberry: {
+    bg: '#FFF0F6',
+    surface: '#FFFFFF',
+    card: 'rgba(255,255,255,0.72)',
+    text: '#3D1528',
+    textSecondary: '#8A4F6A',
+    accent: '#FF4D8D',
+    accentText: '#D9266B',
+    onAccent: '#FFFFFF',
+    border: 'rgba(255,77,141,0.16)',
+    skeleton: 'rgba(255,77,141,0.10)',
+    glass: 'rgba(255,240,246,0.68)',
+    glassRgb: '255,240,246',
+    glassTint: 'light',
+    statusBar: 'dark-content',
+    switchOff: '#F2C6D8',
+  },
+  // MochiMusic: Trà Sữa Mochi kem ấm
+  milktea: {
+    bg: '#FDF4E7',
+    surface: '#FFFBF5',
+    card: 'rgba(255,251,245,0.74)',
+    text: '#3B2314',
+    textSecondary: '#876045',
+    accent: '#C96A2B',
+    accentText: '#A85219',
+    onAccent: '#FFFFFF',
+    border: 'rgba(201,106,43,0.16)',
+    skeleton: 'rgba(201,106,43,0.10)',
+    glass: 'rgba(253,244,231,0.70)',
+    glassRgb: '253,244,231',
+    glassTint: 'light',
+    statusBar: 'dark-content',
+    switchOff: '#E8D2B8',
+  },
+  // MochiMusic: Matcha Kem Phô Mai tươi mát
+  matcha: {
+    bg: '#F3FBF2',
+    surface: '#FFFFFF',
+    card: 'rgba(255,255,255,0.72)',
+    text: '#1C3824',
+    textSecondary: '#4E7559',
+    accent: '#3D9956',
+    accentText: '#2A7A40',
+    onAccent: '#FFFFFF',
+    border: 'rgba(61,153,86,0.16)',
+    skeleton: 'rgba(61,153,86,0.10)',
+    glass: 'rgba(243,251,242,0.70)',
+    glassRgb: '243,251,242',
+    glassTint: 'light',
+    statusBar: 'dark-content',
+    switchOff: '#C8E6CD',
+  },
+  // MochiMusic: Hoàng Hôn Tokyo Lo-Fi
+  sunset: {
+    bg: '#1F1126',
+    surface: '#2E1A38',
+    card: 'rgba(46,26,56,0.62)',
+    text: '#FFF4EC',
+    textSecondary: '#E8A89A',
+    accent: '#FF7B54',
+    accentText: '#FF9170',
+    onAccent: '#1F1126',
+    border: 'rgba(255,155,120,0.18)',
+    skeleton: 'rgba(255,155,120,0.10)',
+    glass: 'rgba(38,20,48,0.60)',
+    glassRgb: '38,20,48',
+    glassTint: 'dark',
+    statusBar: 'light-content',
+    switchOff: '#4D2F59',
+  },
+  // MochiMusic: Neon Đêm Sài Gòn
+  cyber: {
+    bg: '#070B1E',
+    surface: '#111838',
+    card: 'rgba(17,24,56,0.64)',
+    text: '#EDFAFF',
+    textSecondary: '#8CE6DE',
+    accent: '#00F5D4',
+    accentText: '#00F5D4',
+    onAccent: '#070B1E',
+    border: 'rgba(0,245,212,0.20)',
+    skeleton: 'rgba(0,245,212,0.10)',
+    glass: 'rgba(12,18,46,0.62)',
+    glassRgb: '12,18,46',
+    glassTint: 'dark',
+    statusBar: 'light-content',
+    switchOff: '#232F5C',
+  },
   dark: {
     bg: '#000000',
     surface: '#181818',
@@ -239,4 +329,4 @@ export const PRESETS: Record<ThemePresetId, Palette> = {
   },
 };
 
-export const PRESET_ORDER: ThemePresetId[] = ['dark', 'light', 'green', 'ocean', 'latte', 'snow', 'sakura', 'meteor', 'starry', 'aurora', 'smoke', 'cover'];
+export const PRESET_ORDER: ThemePresetId[] = ['strawberry', 'milktea', 'matcha', 'sunset', 'cyber', 'dark', 'light', 'green', 'ocean', 'latte', 'snow', 'sakura', 'meteor', 'starry', 'aurora', 'smoke', 'cover'];

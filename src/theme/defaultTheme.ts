@@ -3,15 +3,15 @@ import { PRESETS } from './presets';
 
 export const defaultTheme: Theme = {
   version: 1,
-  name: 'Default Dark',
-  language: 'en',
-  preset: 'dark',
-  accent: 'green', // buttons are green until the user picks another colour (Appearance)
-  followSystem: true, // người dùng mới: theo sáng/tối của điện thoại
-  background: { type: 'preset', color: PRESETS.dark.bg, uri: '', dim: 0.25 },
-  colors: PRESETS.dark,
+  name: 'Mochi Dâu Kem',
+  language: 'vi',
+  preset: 'strawberry',
+  accent: '', // buttons are green until the user picks another colour (Appearance)
+  followSystem: false, // người dùng mới: theo sáng/tối của điện thoại
+  background: { type: 'preset', color: PRESETS.strawberry.bg, uri: '', dim: 0.25 },
+  colors: PRESETS.strawberry,
   // Mọi trường tuỳ chọn (?:) trong Theme đều phải có giá trị ở đây: merge() khi mở app chỉ giữ các trường có trong bản mặc định
-  style: 'haze', // 23/12 (Tyson): what a new install opens with; the old glass Default is now "In development"
+  style: 'glass', // 23/12 (Tyson): what a new install opens with; the old glass Default is now "In development"
   dot: { dark: false },
   minimal: { dark: false },
   cartoon: { bg: 'plain', dark: false, tone: 2, accent: 'purple' },
@@ -19,7 +19,7 @@ export const defaultTheme: Theme = {
   pop: { theme: 'paper', followSystem: false, line: 'bold', shadow: 'short', shadowColor: 'ink', pattern: 'plain' },
   glass: { blur: 15, material: 'liquid', neon: '', lens: true }, // default: Liquid (iOS) — iOS glass on the dock, refracting glass on cards (06/12)
   buttonShape: 'square',
-  effects: { ambient: { snow: true, green: true, ocean: true, latte: true, sakura: true, meteor: true, starry: true, aurora: true, smoke: true }, meteorLevel: 1, smokeTone: 'coffee', smokeSpeed: 1 },
+  effects: { ambient: { strawberry: true, milktea: true, matcha: true, sunset: true, cyber: true, snow: true, green: true, ocean: true, latte: true, sakura: true, meteor: true, starry: true, aurora: true, smoke: true }, meteorLevel: 1, smokeTone: 'coffee', smokeSpeed: 1 },
   dock: {
     position: 'bottom',
     items: ['home', 'search', 'library', 'live'],
