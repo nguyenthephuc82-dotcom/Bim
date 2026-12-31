@@ -16,6 +16,52 @@ const flake = (x: number, y: number, s: number, c: string, w: number) => (
 export function ThemeArt({ id, size }: { id: ThemePresetId; size: number }) {
   const art = (() => {
     switch (id) {
+      case 'strawberry':
+        return (
+          <>
+            <Path d="M40 18 C52 18 56 30 48 44 C44 50 36 50 32 44 C24 30 28 18 40 18 Z" fill="#FF4D8D" />
+            <Path d="M33 20 Q40 12 47 20 Q40 24 33 20 Z" fill="#4EBA6F" />
+            <Circle cx={35} cy={30} r={1.6} fill="#FFF0F6" />
+            <Circle cx={44} cy={32} r={1.6} fill="#FFF0F6" />
+            <Circle cx={40} cy={40} r={1.6} fill="#FFF0F6" />
+          </>
+        );
+      case 'milktea':
+        return (
+          <>
+            <Rect x={26} y={20} width={28} height={30} rx={6} fill="#E59B5C" />
+            <Rect x={24} y={17} width={32} height={6} rx={3} fill="#FFF8EE" />
+            <Line x1={43} y1={10} x2={40} y2={20} stroke="#6F4528" strokeWidth={3.5} strokeLinecap="round" />
+            <Circle cx={33} cy={43} r={3} fill="#4A2810" />
+            <Circle cx={40} cy={45} r={3} fill="#4A2810" />
+            <Circle cx={47} cy={43} r={3} fill="#4A2810" />
+          </>
+        );
+      case 'matcha':
+        return (
+          <>
+            <Rect x={25} y={22} width={30} height={26} rx={8} fill="#74C69D" />
+            <Ellipse cx={40} cy={22} rx={15} ry={5} fill="#FFFFFF" />
+            <Path d="M38 18 Q44 10 52 14 Q46 20 38 18 Z" fill="#2D6A4F" />
+          </>
+        );
+      case 'sunset':
+        return (
+          <>
+            <Circle cx={40} cy={30} r={15} fill="#FF7B54" />
+            <Rect x={22} y={33} width={36} height={2.5} fill="#1F1126" />
+            <Rect x={24} y={38} width={32} height={3} fill="#1F1126" />
+            <Rect x={28} y={43} width={24} height={3} fill="#1F1126" />
+          </>
+        );
+      case 'cyber':
+        return (
+          <>
+            <Circle cx={40} cy={32} r={15} stroke="#00F5D4" strokeWidth={3} fill="#111838" />
+            <Circle cx={40} cy={32} r={9} stroke="#FF2E93" strokeWidth={2.2} fill="none" />
+            <Circle cx={40} cy={32} r={3} fill="#00F5D4" />
+          </>
+        );
       case 'dark':
         return (
           <>
