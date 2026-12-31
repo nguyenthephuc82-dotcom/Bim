@@ -86,6 +86,11 @@ function pickEffect(theme: ReturnType<typeof useTheme>['theme']): React.ReactEle
     // Nền ảnh/video: tuyết trắng. Nền màu (gần trắng) của bộ Snow: tuyết xanh xám vừa đủ nhìn, không lấn chữ
     return <SnowCanvas color={onMedia ? '#FFFFFF' : '#7F9FC4'} />;
   }
+  if (theme.preset === 'strawberry' && on.strawberry) return <SakuraPetals />;
+  if (theme.preset === 'milktea' && on.milktea) return <CoffeeBeans />;
+  if (theme.preset === 'matcha' && on.matcha) return <LeafCanvas />;
+  if (theme.preset === 'sunset' && on.sunset) return <AuroraRibbons />;
+  if (theme.preset === 'cyber' && on.cyber) return <MeteorShower level={theme.effects.meteorLevel ?? 1} />;
   if (theme.preset === 'green' && on.green) return <LeafCanvas />;
   if (theme.preset === 'ocean' && on.ocean) return <OceanCanvas onMedia={onMedia} />;
   if (theme.preset === 'latte' && on.latte) return <CoffeeBeans />;
