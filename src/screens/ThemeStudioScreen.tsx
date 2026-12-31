@@ -42,7 +42,7 @@ import type { CartoonBg } from '../theme/types';
 const PAD = 16;
 // 22/12 (Tyson): only light and dark (and the phone's own setting) are offered, next to your photo or video. The other
 // colour themes are hidden, not removed: a phone already on one keeps it until another tile is picked
-const SHOWN_PRESETS = PRESET_ORDER.filter((id) => id === 'dark' || id === 'light');
+const SHOWN_PRESETS = PRESET_ORDER;
 
 // Gọi fn nhiều nhất mỗi `ms` một lần trong lúc kéo thanh trượt (đổi theme làm cả app vẽ lại, gọi liên tục sẽ giật);
 // lần cuối (khi nhả tay) luôn được áp dụng
