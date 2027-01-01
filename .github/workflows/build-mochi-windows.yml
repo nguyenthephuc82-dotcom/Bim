@@ -14,9 +14,30 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Patch Metro for Web Export (safe web shims for Skia & SQLite)
+      - name: Patch Metro, AuthGate & Web Storage for Windows Desktop
         shell: bash
         run: |
+          python3 - << 'PY'
+          p = 'src/screens/AuthGate.tsx'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace(
+            'export function AuthGate({ children }: { children: React.ReactNode }) {',
+            'export function AuthGate({ children }: { children: React.ReactNode }) {\n  return <>{children}</>;'
+          )
+          open(p, 'w', encoding='utf-8').write(s)
+
+          dp = 'src/data/db.ts'
+          ds = open(dp, encoding='utf-8').read()
+          ds = ds.replace(
+            'export function kvGet<T>(key: string): T | null {\n  return cacheGet<T>(key)?.value ?? null;\n}',
+            'export function kvGet<T>(key: string): T | null {\n  try { const raw = typeof localStorage !== "undefined" ? localStorage.getItem("mochi_kv_" + key) : null; if (raw !== null) return JSON.parse(raw) as T; } catch {}\n  return cacheGet<T>(key)?.value ?? null;\n}'
+          )
+          ds = ds.replace(
+            'export function kvSet(key: string, value: unknown) {\n  cacheSet(key, value);\n  changed();\n}',
+            'export function kvSet(key: string, value: unknown) {\n  try { if (typeof localStorage !== "undefined") localStorage.setItem("mochi_kv_" + key, JSON.stringify(value)); } catch {}\n  cacheSet(key, value);\n  changed();\n}'
+          )
+          open(dp, 'w', encoding='utf-8').write(ds)
+          PY
           cat << 'EOF' > skia-web-stub.js
           const React = require('react');
           const NullComp = () => null;
@@ -153,6 +174,10 @@ jobs:
                 nodeIntegration: false,
                 contextIsolation: true
               }
+            });
+
+            win.webContents.on('before-input-event', (e, input) => {
+              if (input.key === 'F12') win.webContents.toggleDevTools();
             });
 
             session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
