@@ -124,7 +124,7 @@ export function WelcomeStep({ onNext }: { onNext: () => void }) {
       {/* the sticker and the two lines sit in the middle of the space between the top and Alex's bubble */}
       <Animated.View style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, headStyle]}>
         <View style={[styles.sticker, d.up]}>
-          <Text allowFontScaling={false} style={[dotText(68 * scale, true), { color: d.ink, includeFontPadding: false, lineHeight: 80 * scale }]}>ZYX</Text>
+          <Text allowFontScaling={false} style={[dotText(68 * scale, true), { color: d.ink, includeFontPadding: false, lineHeight: 80 * scale }]}>MOCHI</Text>
           <View style={[styles.stickerDot, { backgroundColor: d.red }]} />
         </View>
         <Text allowFontScaling={false} style={[dotText(34 * scale, true), { color: d.ink, textAlign: 'center', lineHeight: 38 * scale, marginTop: 22, letterSpacing: 2 }]}>
