@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Zyx",
-    "slug": "zyx",
+    "name": "MochiMusic",
+    "slug": "mochi-music",
     "version": "1.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.henrywizzrd.zyx",
+      "bundleIdentifier": "com.mochi.music",
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -29,7 +29,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.henrywizzrd.zyx",
+      "package": "com.mochi.music",
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
@@ -450,14 +450,6 @@
         }
       ],
       [
-        "@sentry/react-native/expo",
-        {
-          "url": "https://de.sentry.io/",
-          "organization": "zyx-sg",
-          "project": "react-native"
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "image": "./assets/icon.png",
@@ -472,19 +464,9 @@
     ],
     "runtimeVersion": "1.5.0",
     "updates": {
-      "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0,
-      "requestHeaders": {
-        "expo-channel-name": "preview"
-      },
-      "url": "https://u.expo.dev/7f4dcbef-7a9b-43e4-8cd6-6b6674c0ad03"
+      "enabled": false
     },
-    "extra": {
-      "eas": {
-        "projectId": "7f4dcbef-7a9b-43e4-8cd6-6b6674c0ad03"
-      }
-    },
-    "owner": "tysonneee",
-    "scheme": "zyx"
+    "extra": {},
+    "scheme": "mochimusic"
   }
 }
