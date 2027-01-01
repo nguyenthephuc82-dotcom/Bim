@@ -2,7 +2,6 @@
   "expo": {
     "name": "MochiMusic",
     "slug": "mochimusic",
-    "owner": "bimmms-team",
     "version": "1.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -453,31 +452,32 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon.png",
-          "imageWidth": 200,
-          "backgroundColor": "#F2E7C9",
+          "image": "./assets/splash-mochi.png",
+          "imageWidth": 220,
+          "backgroundColor": "#E8F0E5",
           "dark": {
-            "image": "./assets/app-icons/zxal-teal-dark.png",
-            "backgroundColor": "#0B0B0F"
+            "image": "./assets/splash-mochi.png",
+            "backgroundColor": "#10162E"
           }
         }
       ]
     ],
     "runtimeVersion": "1.5.0",
-   "updates": {
-  "enabled": true,
-  "checkAutomatically": "ON_LOAD",
-  "fallbackToCacheTimeout": 0,
-  "requestHeaders": {
-    "expo-channel-name": "production"
-  },
-  "url": "https://u.expo.dev/5c206883-dfa4-46ee-986b-685b2fa8b1bb"
-},
-"extra": {
-  "eas": {
-    "projectId": "5c206883-dfa4-46ee-986b-685b2fa8b1bb"
-  }
-},
-    "scheme": "mochimusic"
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "url": "https://u.expo.dev/5c206883-dfa4-46ee-986b-685b2fa8b1bb"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5c206883-dfa4-46ee-986b-685b2fa8b1bb"
+      }
+    },
+    "scheme": "mochimusic",
+    "owner": "bimmms-team"
   }
 }
