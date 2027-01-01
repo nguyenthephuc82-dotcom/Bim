@@ -1,0 +1,87 @@
+name: Build MochiMusic Windows EXE (ZYX Core)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export MochiMusic (ZYX Core) Web Bundle
+        run: npx expo export --platform web
+      - name: Prepare Electron Desktop Shell (CORS-free YouTube Music + Zing MP3)
+        shell: bash
+        run: |
+          mkdir -p win-app
+          cp -r dist win-app/web
+          cp assets/icon.png win-app/icon.png
+          cat << 'EOF' > win-app/main.js
+          const { app, BrowserWindow, session } = require('electron');
+          const path = require('path');
+
+          app.commandLine.appendSwitch('disable-features', 'OutOfBlinkCors');
+          app.commandLine.appendSwitch('disable-site-isolation-trials');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1200,
+              height: 800,
+              minWidth: 420,
+              minHeight: 640,
+              title: 'MochiMusic',
+              icon: path.join(__dirname, 'icon.png'),
+              autoHideMenuBar: true,
+              backgroundColor: '#10162E',
+              webPreferences: {
+                webSecurity: false,
+                nodeIntegration: false,
+                contextIsolation: true
+              }
+            });
+
+            session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+              const headers = Object.assign({}, details.responseHeaders);
+              headers['access-control-allow-origin'] = ['*'];
+              headers['access-control-allow-headers'] = ['*'];
+              callback({ responseHeaders: headers });
+            });
+
+            win.loadFile(path.join(__dirname, 'web', 'index.html'));
+          }
+
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+          EOF
+          cat << 'EOF' > win-app/package.json
+          {
+            "name": "mochimusic-desktop",
+            "version": "1.5.0",
+            "main": "main.js",
+            "build": {
+              "appId": "com.mochi.music.desktop",
+              "productName": "MochiMusic",
+              "files": ["main.js", "icon.png", "web/**/*"],
+              "win": {
+                "target": "portable",
+                "icon": "icon.png"
+              }
+            }
+          }
+          EOF
+      - name: Build Portable MochiMusic-Windows.exe
+        shell: bash
+        run: |
+          cd win-app
+          npm install --no-audit --no-fund electron@33 electron-builder@25
+          npx electron-builder --win portable --x64
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MochiMusic-Windows-EXE
+          path: win-app/dist/*.exe
