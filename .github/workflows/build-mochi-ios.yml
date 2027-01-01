@@ -30,6 +30,9 @@ jobs:
         run: node scripts/ci/build-number.js
       - run: npx expo prebuild --platform ios
       - name: Build MochiMusic (unsigned Release)
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: "true"
+          SENTRY_ALLOW_FAILURE: "true"
         run: |
           set -o pipefail
           xcodebuild -version
