@@ -1,0 +1,20 @@
+HUONG DAN BAT TU CAP NHAT OTA (SAU NAY UPDATE KHONG CAN BUILD/SIGN LAI IPA!)
+
+Buoc 1: Tao tai khoan mien phi tai https://expo.dev
+- Dang nhap -> tao 1 Project moi ten "mochi-music" -> copy ma Project ID (dang xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+- Vao Account Settings -> Access Tokens -> tao 1 Token moi (copy lai).
+
+Buoc 2: Dan vao GitHub repo Bim
+- Vao repo Bim -> Settings -> Secrets and variables -> Actions -> New repository secret:
+  Name: EXPO_TOKEN | Secret: (dan Token vua copy) -> Add secret.
+- Mo file app.json trong repo Bim, doi muc "updates" thanh:
+  "updates": {
+    "enabled": true,
+    "checkAutomatically": "ON_LOAD",
+    "fallbackToCacheTimeout": 0,
+    "url": "https://u.expo.dev/DAN_PROJECT_ID_CUA_BAN_VAO_DAY"
+  },
+  "extra": { "eas": { "projectId": "DAN_PROJECT_ID_CUA_BAN_VAO_DAY" } }
+
+Buoc 3: Build lai IPA dung 1 lan duy nhat de kich hoat kenh OTA.
+Tu sau tro di: Moi lan sua giao dien/theme, chi can vao Actions -> Push MochiMusic OTA Update -> Run workflow (chay mat 1 phut) -> dong mo lai app tren iPhone la TU CAP NHAT LUON, KHONG CAN SIGN LAI IPA!

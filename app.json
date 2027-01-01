@@ -437,14 +437,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ZYX cần truy cập ảnh để bạn chọn ảnh đại diện và ảnh bìa cho profile.",
-          "cameraPermission": "ZYX cần dùng camera để bạn chụp ảnh đại diện và ảnh bìa cho profile."
+          "photosPermission": "MochiMusic cần truy cập ảnh để bạn chọn ảnh đại diện và ảnh bìa cho profile.",
+          "cameraPermission": "MochiMusic cần dùng camera để bạn chụp ảnh đại diện và ảnh bìa cho profile."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "ZYX cần dùng camera để quét mã QR kết bạn và chụp ảnh cho profile.",
+          "cameraPermission": "MochiMusic cần dùng camera để quét mã QR kết bạn và chụp ảnh cho profile.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
