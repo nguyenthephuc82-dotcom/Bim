@@ -1,11 +1,11 @@
- Build MochiMusic iOS IPA
+name: Build MochiMusic iOS IPA
 
 on:
   workflow_dispatch:
 
 jobs:
   ios:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
