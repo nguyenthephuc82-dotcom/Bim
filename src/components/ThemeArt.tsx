@@ -16,50 +16,46 @@ const flake = (x: number, y: number, s: number, c: string, w: number) => (
 export function ThemeArt({ id, size }: { id: ThemePresetId; size: number }) {
   const art = (() => {
     switch (id) {
-      case 'strawberry':
+      case 'origami_bamboo':
         return (
           <>
-            <Path d="M40 18 C52 18 56 30 48 44 C44 50 36 50 32 44 C24 30 28 18 40 18 Z" fill="#FF4D8D" />
-            <Path d="M33 20 Q40 12 47 20 Q40 24 33 20 Z" fill="#4EBA6F" />
-            <Circle cx={35} cy={30} r={1.6} fill="#FFF0F6" />
-            <Circle cx={44} cy={32} r={1.6} fill="#FFF0F6" />
-            <Circle cx={40} cy={40} r={1.6} fill="#FFF0F6" />
+            <Path d="M26 52 L32 14 L38 52 Z" fill="#2D6A4F" />
+            <Path d="M44 52 L50 18 L56 52 Z" fill="#52B788" />
+            <Path d="M32 24 L18 18 L30 30 Z" fill="#74C69D" />
+            <Path d="M50 28 L64 20 L52 34 Z" fill="#2D6A4F" />
+            <Path d="M34 38 L46 32 L40 44 Z" fill="#F2E7C9" />
           </>
         );
-      case 'milktea':
+      case 'origami_ocean':
         return (
           <>
-            <Rect x={26} y={20} width={28} height={30} rx={6} fill="#E59B5C" />
-            <Rect x={24} y={17} width={32} height={6} rx={3} fill="#FFF8EE" />
-            <Line x1={43} y1={10} x2={40} y2={20} stroke="#6F4528" strokeWidth={3.5} strokeLinecap="round" />
-            <Circle cx={33} cy={43} r={3} fill="#4A2810" />
-            <Circle cx={40} cy={45} r={3} fill="#4A2810" />
-            <Circle cx={47} cy={43} r={3} fill="#4A2810" />
+            <Path d="M18 42 L62 42 L52 52 L28 52 Z" fill="#E0F2FE" />
+            <Path d="M28 42 L40 18 L52 42 Z" fill="#38BDF8" />
+            <Path d="M40 18 L52 42 L40 42 Z" fill="#7DD3FC" />
           </>
         );
-      case 'matcha':
+      case 'origami_city':
         return (
           <>
-            <Rect x={25} y={22} width={30} height={26} rx={8} fill="#74C69D" />
-            <Ellipse cx={40} cy={22} rx={15} ry={5} fill="#FFFFFF" />
-            <Path d="M38 18 Q44 10 52 14 Q46 20 38 18 Z" fill="#2D6A4F" />
+            <Path d="M62 22 L20 34 L34 38 Z" fill="#FBBF24" />
+            <Path d="M62 22 L34 38 L40 48 Z" fill="#FDE68A" />
+            <Path d="M24 18 L28 14 L32 18 L28 24 Z" fill="#F472B6" />
           </>
         );
-      case 'sunset':
+      case 'origami_desert':
         return (
           <>
-            <Circle cx={40} cy={30} r={15} fill="#FF7B54" />
-            <Rect x={22} y={33} width={36} height={2.5} fill="#1F1126" />
-            <Rect x={24} y={38} width={32} height={3} fill="#1F1126" />
-            <Rect x={28} y={43} width={24} height={3} fill="#1F1126" />
+            <Path d="M40 14 L24 34 L40 52 Z" fill="#F59E0B" />
+            <Path d="M40 14 L56 34 L40 52 Z" fill="#F97316" />
+            <Path d="M14 52 L30 38 L46 52 Z" fill="#B45309" opacity={0.7} />
           </>
         );
-      case 'cyber':
+      case 'origami_sky':
         return (
           <>
-            <Circle cx={40} cy={32} r={15} stroke="#00F5D4" strokeWidth={3} fill="#111838" />
-            <Circle cx={40} cy={32} r={9} stroke="#FF2E93" strokeWidth={2.2} fill="none" />
-            <Circle cx={40} cy={32} r={3} fill="#00F5D4" />
+            <Path d="M18 36 L58 28 L64 22 L46 40 L26 40 Z" fill="#2563EB" />
+            <Path d="M32 34 L44 34 L34 14 Z" fill="#60A5FA" />
+            <Path d="M22 48 L36 44 L48 48 Z" fill="#FB7185" />
           </>
         );
       case 'dark':
