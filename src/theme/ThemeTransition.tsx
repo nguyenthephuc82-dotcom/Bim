@@ -11,7 +11,7 @@ const FADE_MS = 650;
 
 // Hiệu ứng riêng của từng bộ màu (Skia lỗi hoặc web thì mờ dần)
 const EFFECT_OF: Record<ThemePresetId, ThemeEffect> = {
-  strawberry: 'sun', milktea: 'coffee', matcha: 'leaves', sunset: 'sun', cyber: 'ink', dark: 'ink', light: 'sun', green: 'leaves', ocean: 'ripple', latte: 'coffee', snow: 'snow', sakura: 'sun', meteor: 'ink', starry: 'ink', aurora: 'ink',
+  origami_bamboo: 'leaves', origami_ocean: 'ripple', origami_city: 'ink', origami_desert: 'sun', origami_sky: 'sun', dark: 'ink', light: 'sun', green: 'leaves', ocean: 'ripple', latte: 'coffee', snow: 'snow', sakura: 'sun', meteor: 'ink', starry: 'ink', aurora: 'ink',
   smoke: 'ink', cover: 'ink',
 };
 

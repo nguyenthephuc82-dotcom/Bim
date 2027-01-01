@@ -3,13 +3,13 @@ import { PRESETS } from './presets';
 
 export const defaultTheme: Theme = {
   version: 1,
-  name: 'Mochi Dâu Kem',
+  name: 'Rừng Trúc Origami',
   language: 'vi',
-  preset: 'strawberry',
+  preset: 'origami_bamboo',
   accent: '', // buttons are green until the user picks another colour (Appearance)
   followSystem: false, // người dùng mới: theo sáng/tối của điện thoại
-  background: { type: 'preset', color: PRESETS.strawberry.bg, uri: '', dim: 0.25 },
-  colors: PRESETS.strawberry,
+  background: { type: 'preset', color: PRESETS.origami_bamboo.bg, uri: '', dim: 0.25 },
+  colors: PRESETS.origami_bamboo,
   // Mọi trường tuỳ chọn (?:) trong Theme đều phải có giá trị ở đây: merge() khi mở app chỉ giữ các trường có trong bản mặc định
   style: 'glass', // 23/12 (Tyson): what a new install opens with; the old glass Default is now "In development"
   dot: { dark: false },
@@ -19,7 +19,7 @@ export const defaultTheme: Theme = {
   pop: { theme: 'paper', followSystem: false, line: 'bold', shadow: 'short', shadowColor: 'ink', pattern: 'plain' },
   glass: { blur: 15, material: 'liquid', neon: '', lens: true }, // default: Liquid (iOS) — iOS glass on the dock, refracting glass on cards (06/12)
   buttonShape: 'square',
-  effects: { ambient: { strawberry: true, milktea: true, matcha: true, sunset: true, cyber: true, snow: true, green: true, ocean: true, latte: true, sakura: true, meteor: true, starry: true, aurora: true, smoke: true }, meteorLevel: 1, smokeTone: 'coffee', smokeSpeed: 1 },
+  effects: { ambient: { origami_bamboo: true, origami_ocean: true, origami_city: true, origami_desert: true, origami_sky: true, snow: true, green: true, ocean: true, latte: true, sakura: true, meteor: true, starry: true, aurora: true, smoke: true }, meteorLevel: 1, smokeTone: 'coffee', smokeSpeed: 1 },
   dock: {
     position: 'bottom',
     items: ['home', 'search', 'library', 'live'],
