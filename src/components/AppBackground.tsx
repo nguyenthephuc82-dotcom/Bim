@@ -11,13 +11,39 @@ import { useTheme } from '../theme/ThemeProvider';
 //  - 'image': ảnh hoặc GIF (expo-image tự chạy GIF)
 //  - 'video': video lặp, không tiếng
 // Phủ thêm một lớp tối (theme tối) hoặc sáng (theme sáng) theo "độ tối nền" để chữ luôn đọc được.
+const ORIGAMI_SCENES: Record<string, any> = {
+  origami_bamboo: require('../../assets/origami/bamboo.jpg'),
+  origami_ocean: require('../../assets/origami/ocean.jpg'),
+  origami_city: require('../../assets/origami/city.jpg'),
+  origami_desert: require('../../assets/origami/desert.jpg'),
+  origami_sky: require('../../assets/origami/sky.jpg'),
+};
+
+function OrigamiDioramaBackdrop({ preset, bg }: { preset: string; bg: string }) {
+  const src = ORIGAMI_SCENES[preset];
+  if (!src) return null;
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '39%', overflow: 'hidden' }}>
+        <Image source={src} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={280} />
+        <LinearGradient
+          colors={['rgba(0,0,0,0)', bg + 'B8', bg]}
+          locations={[0.48, 0.84, 1]}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '42%' }}
+        />
+      </View>
+    </View>
+  );
+}
+
 export function AppBackground() {
   const { theme } = useTheme();
   const { type, uri, dim } = theme.background;
   if (theme.style === 'cartoon') return <ToonBackground />;
   if (isSkin(theme.style)) return null; // Dot / Material: plain colour
   if (theme.style === 'pop') return <PopPattern />; // Pop: plain colour, or the dots / grid pattern
-  if (type === 'preset' || !uri) return theme.preset === 'cover' ? <CoverBackdrop /> : null;
+  if (type === 'preset' || !uri) { if (theme.preset === 'cover') return <CoverBackdrop />; if (ORIGAMI_SCENES[theme.preset]) return <OrigamiDioramaBackdrop preset={theme.preset} bg={theme.colors.bg} />; return null; }
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {type === 'video' ? <VideoBg uri={uri} /> : <ImageBg uri={uri} />}
