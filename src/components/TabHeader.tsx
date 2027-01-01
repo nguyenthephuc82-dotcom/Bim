@@ -81,7 +81,7 @@ export function TabHeader({ top, title, right, center, y }: { top: number; title
         )}
       </View>
       {/* 20/12, Tyson: Alex is hidden (in the stable app too since v1.5.0); the ZX AL lettering, with no tile behind it, takes his corner */}
-      <Image source={skinMode.id === 'cartoon' ? ZXAL_NOEL : ZXAL} accessibilityLabel="ZYX" resizeMode="contain" style={skinMode.id === 'cartoon' ? { width: 56, height: 56, marginLeft: -4, marginVertical: -6 } : [{ width: 44, height: 44 }, skinMode.id === 'minimal' && { tintColor: theme.colors.text }]} />
+      <Image source={skinMode.id === 'cartoon' ? ZXAL_NOEL : ZXAL} accessibilityLabel="MochiMusic" resizeMode="contain" style={skinMode.id === 'cartoon' ? { width: 56, height: 56, marginLeft: -4, marginVertical: -6 } : [{ width: 44, height: 44 }, skinMode.id === 'minimal' && { tintColor: theme.colors.text }]} />
       <View style={{ flex: 1 }} />
       <View>{right}</View>
     </View>

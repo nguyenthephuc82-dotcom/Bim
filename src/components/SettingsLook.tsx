@@ -178,7 +178,7 @@ export function LookTiles({ onTheme, onDock, onIcon, onPlayer }: { onTheme: () =
   ];
   // hidden on builds without the native icon module (older installs that got this code by OTA update)
   const toon = theme.style === 'cartoon';
-  if (appIconsAvailable()) tiles.push({ key: 'icon', title: t('settings.tile.icon'), value: icon.label, preview: <IconPreview src={icon.src} />, onPress: onIcon });
+  if (appIconsAvailable()) tiles.push();
   return (
     <View style={[styles.tiles, toon && { gap: 10, marginTop: 6 }]}>
       {tiles.map((x) => (
