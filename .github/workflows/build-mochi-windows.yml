@@ -114,6 +114,8 @@ jobs:
           {
             "name": "mochimusic-desktop",
             "version": "1.5.0",
+            "description": "MochiMusic Origami Desktop",
+            "author": "MochiMusic",
             "main": "main.js",
             "build": {
               "appId": "com.mochi.music.desktop",
@@ -130,7 +132,7 @@ jobs:
         shell: bash
         run: |
           cd win-app
-          npm install --no-audit --no-fund electron@33 electron-builder@25
+          npm install -D --no-audit --no-fund electron@33 electron-builder@25
           npx electron-builder --win portable --x64
       - uses: actions/upload-artifact@v5
         with:
