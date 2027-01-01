@@ -86,11 +86,11 @@ function pickEffect(theme: ReturnType<typeof useTheme>['theme']): React.ReactEle
     // Nền ảnh/video: tuyết trắng. Nền màu (gần trắng) của bộ Snow: tuyết xanh xám vừa đủ nhìn, không lấn chữ
     return <SnowCanvas color={onMedia ? '#FFFFFF' : '#7F9FC4'} />;
   }
-  if (theme.preset === 'strawberry' && on.strawberry) return <SakuraPetals />;
-  if (theme.preset === 'milktea' && on.milktea) return <CoffeeBeans />;
-  if (theme.preset === 'matcha' && on.matcha) return <LeafCanvas />;
-  if (theme.preset === 'sunset' && on.sunset) return <AuroraRibbons />;
-  if (theme.preset === 'cyber' && on.cyber) return <MeteorShower level={theme.effects.meteorLevel ?? 1} />;
+  if (theme.preset === 'origami_bamboo' && on.origami_bamboo) return <OrigamiWorldCanvas mode="bamboo" />;
+  if (theme.preset === 'origami_ocean' && on.origami_ocean) return <OrigamiWorldCanvas mode="ocean" />;
+  if (theme.preset === 'origami_city' && on.origami_city) return <OrigamiWorldCanvas mode="city" />;
+  if (theme.preset === 'origami_desert' && on.origami_desert) return <OrigamiWorldCanvas mode="desert" />;
+  if (theme.preset === 'origami_sky' && on.origami_sky) return <OrigamiWorldCanvas mode="sky" />;
   if (theme.preset === 'green' && on.green) return <LeafCanvas />;
   if (theme.preset === 'ocean' && on.ocean) return <OceanCanvas onMedia={onMedia} />;
   if (theme.preset === 'latte' && on.latte) return <CoffeeBeans />;
@@ -963,5 +963,231 @@ function SmokeSky({ live }: { live: boolean }) {
       {/* tối nhẹ để chữ trắng luôn đọc được */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.16)' }]} />
     </View>
+  );
+}
+
+
+// ===== MOCHIMUSIC CUSTOM SKIA GPU ORIGAMI OSCILLATING FX =====
+type OrigamiMode = 'bamboo' | 'ocean' | 'city' | 'desert' | 'sky';
+
+function OrigamiWorldCanvas({ mode }: { mode: OrigamiMode }) {
+  const { width, height } = useScreenSize();
+  const clock = useAmbientClock();
+
+  const items = useMemo(() => {
+    const count = mode === 'ocean' ? 9 : mode === 'city' ? 11 : 13;
+    const out: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const seed = i + (mode === 'bamboo' ? 11 : mode === 'ocean' ? 37 : mode === 'city' ? 73 : mode === 'desert' ? 109 : 149);
+      const depth = rnd(seed, 3);
+      out.push(
+        rnd(seed, 1),
+        rnd(seed, 2),
+        16 + depth * 28,
+        12 + depth * 12,
+        14 + rnd(seed, 4) * 26,
+        0.55 + rnd(seed, 5) * 1.15,
+        rnd(seed, 6) * 6.28,
+        0.52 + depth * 0.42,
+        i % 4
+      );
+    }
+    return out;
+  }, [mode]);
+
+  const palette = useMemo(() => {
+    if (mode === 'bamboo') return ['#2D6A4F', '#52B788', '#D8C7A0', '#74C69D'];
+    if (mode === 'ocean') return ['#E0F2FE', '#38BDF8', '#7DD3FC', '#BAE6FD'];
+    if (mode === 'city') return ['#FBBF24', '#FDE68A', '#F472B6', '#93C5FD'];
+    if (mode === 'desert') return ['#F59E0B', '#F97316', '#FDE68A', '#D97706'];
+    return ['#FFFFFF', '#60A5FA', '#FB7185', '#FBBF24'];
+  }, [mode]);
+
+  const picture = useDerivedValue(() => {
+    const t = clock.value / 1000;
+    const rec = Skia.PictureRecorder();
+    const canvas = rec.beginRecording(Skia.XYWHRect(0, 0, width, height));
+    const paint = Skia.Paint();
+    paint.setAntiAlias(true);
+
+    if (mode === 'ocean') {
+      for (let w = 0; w < 2; w++) {
+        const wavePath = Skia.Path.Make();
+        const baseY = height * (0.80 + w * 0.08);
+        wavePath.moveTo(0, height);
+        const segs = 7;
+        for (let s = 0; s <= segs; s++) {
+          const px = (s / segs) * width;
+          const py = baseY + Math.sin(t * (1.2 + w * 0.4) + s * 1.15 + w * 2.1) * (12 + w * 5);
+          wavePath.lineTo(px, py);
+        }
+        wavePath.lineTo(width, height);
+        wavePath.close();
+        paint.setColor(Skia.Color(w === 0 ? 'rgba(56,189,248,0.14)' : 'rgba(14,165,233,0.18)'));
+        canvas.drawPath(wavePath, paint);
+      }
+    }
+
+    for (let i = 0; i < items.length; i += 9) {
+      const x0 = items[i];
+      const y0 = items[i + 1];
+      const spd = items[i + 2];
+      const sz = items[i + 3];
+      const amp = items[i + 4];
+      const freq = items[i + 5];
+      const ph = items[i + 6];
+      const alpha = items[i + 7];
+      const col = palette[items[i + 8]] || '#FFFFFF';
+
+      const osc = Math.sin(t * freq + ph);
+      const osc2 = Math.cos(t * freq * 0.8 + ph);
+
+      let px = 0;
+      let py = 0;
+      let rot = 0;
+
+      if (mode === 'bamboo') {
+        if (i < 18) {
+          px = ((x0 * (width + 120) + t * (spd * 1.35)) % (width + 120)) - 60;
+          py = height * (0.14 + (i / 18) * 0.18) + osc * 16;
+          rot = osc2 * 0.12;
+        } else {
+          px = x0 * width + osc * amp;
+          py = ((y0 * (height + 80) + t * spd) % (height + 80)) - 40;
+          rot = osc * 0.75;
+        }
+      } else if (mode === 'ocean') {
+        px = ((x0 * (width + 120) + t * (spd * 0.9)) % (width + 120)) - 60;
+        py = height * (0.18 + y0 * 0.68) + osc * 12;
+        rot = osc2 * 0.18;
+      } else if (mode === 'city') {
+        if (i < 27) {
+          px = ((x0 * (width + 140) + t * (spd * 1.6)) % (width + 140)) - 70;
+          py = height * (0.12 + y0 * 0.55) - osc * 18;
+          rot = -0.18 + osc2 * 0.10;
+        } else {
+          px = x0 * width + osc * 10;
+          py = height * (0.12 + y0 * 0.68) + osc2 * 8;
+          rot = osc * 0.14;
+        }
+      } else if (mode === 'desert') {
+        px = ((x0 * (width + 100) + t * (spd * 0.85)) % (width + 100)) - 50;
+        py = height * (0.10 + y0 * 0.75) + osc * amp * 0.65;
+        rot = osc * 0.35;
+      } else {
+        px = ((x0 * (width + 140) + t * (spd * 1.25)) % (width + 140)) - 70;
+        py = height * (0.10 + y0 * 0.74) + osc * 16;
+        rot = osc2 * 0.10;
+      }
+
+      canvas.save();
+      canvas.translate(px, py);
+      canvas.rotate((rot * 180) / Math.PI, 0, 0);
+      paint.setColor(Skia.Color(col));
+      paint.setAlphaf(alpha);
+
+      if ((mode === 'bamboo' && i < 18) || mode === 'sky') {
+        const wingFlap = Math.sin(t * 5.2 + ph) * sz * 0.55;
+        const body = Skia.Path.Make();
+        body.moveTo(-sz, 0);
+        body.lineTo(sz * 0.9, -sz * 0.15);
+        body.lineTo(sz * 1.25, -sz * 0.45);
+        body.lineTo(sz * 0.4, sz * 0.32);
+        body.lineTo(-sz * 0.65, sz * 0.22);
+        body.close();
+        canvas.drawPath(body, paint);
+
+        const wing = Skia.Path.Make();
+        wing.moveTo(-sz * 0.2, 0);
+        wing.lineTo(sz * 0.35, 0);
+        wing.lineTo(-sz * 0.15, -sz * 0.85 + wingFlap);
+        wing.close();
+        paint.setAlphaf(Math.min(1, alpha + 0.15));
+        canvas.drawPath(wing, paint);
+      } else if (mode === 'bamboo') {
+        const flipX = 0.45 + 0.55 * Math.abs(osc2);
+        canvas.scale(flipX, 1);
+        const leaf1 = Skia.Path.Make();
+        leaf1.moveTo(0, -sz);
+        leaf1.lineTo(sz * 0.38, 0);
+        leaf1.lineTo(0, sz);
+        leaf1.close();
+        canvas.drawPath(leaf1, paint);
+        const leaf2 = Skia.Path.Make();
+        leaf2.moveTo(0, -sz);
+        leaf2.lineTo(-sz * 0.38, 0);
+        leaf2.lineTo(0, sz);
+        leaf2.close();
+        paint.setAlphaf(alpha * 0.62);
+        canvas.drawPath(leaf2, paint);
+      } else if (mode === 'ocean') {
+        const hull = Skia.Path.Make();
+        hull.moveTo(-sz, 0);
+        hull.lineTo(sz, 0);
+        hull.lineTo(sz * 0.62, sz * 0.48);
+        hull.lineTo(-sz * 0.62, sz * 0.48);
+        hull.close();
+        canvas.drawPath(hull, paint);
+        const sail = Skia.Path.Make();
+        sail.moveTo(-sz * 0.45, 0);
+        sail.lineTo(0, -sz * 0.85);
+        sail.lineTo(sz * 0.45, 0);
+        sail.close();
+        paint.setAlphaf(Math.min(1, alpha + 0.16));
+        canvas.drawPath(sail, paint);
+      } else if (mode === 'city' && i < 27) {
+        const planeTop = Skia.Path.Make();
+        planeTop.moveTo(sz * 1.1, 0);
+        planeTop.lineTo(-sz * 0.9, -sz * 0.55);
+        planeTop.lineTo(-sz * 0.45, 0);
+        planeTop.close();
+        canvas.drawPath(planeTop, paint);
+        const planeBot = Skia.Path.Make();
+        planeBot.moveTo(sz * 1.1, 0);
+        planeBot.lineTo(-sz * 0.45, 0);
+        planeBot.lineTo(-sz * 0.75, sz * 0.42);
+        planeBot.close();
+        paint.setAlphaf(alpha * 0.62);
+        canvas.drawPath(planeBot, paint);
+      } else if (mode === 'city') {
+        const halo = Skia.Paint();
+        halo.setAntiAlias(true);
+        halo.setColor(Skia.Color(col));
+        halo.setAlphaf(alpha * 0.22);
+        canvas.drawCircle(0, 0, sz * 1.15, halo);
+        const lantern = Skia.Path.Make();
+        lantern.moveTo(0, -sz * 0.85);
+        lantern.lineTo(sz * 0.58, -sz * 0.2);
+        lantern.lineTo(sz * 0.42, sz * 0.75);
+        lantern.lineTo(-sz * 0.42, sz * 0.75);
+        lantern.lineTo(-sz * 0.58, -sz * 0.2);
+        lantern.close();
+        canvas.drawPath(lantern, paint);
+      } else {
+        const kiteL = Skia.Path.Make();
+        kiteL.moveTo(0, -sz);
+        kiteL.lineTo(-sz * 0.62, -sz * 0.1);
+        kiteL.lineTo(0, sz);
+        kiteL.close();
+        canvas.drawPath(kiteL, paint);
+        const kiteR = Skia.Path.Make();
+        kiteR.moveTo(0, -sz);
+        kiteR.lineTo(sz * 0.62, -sz * 0.1);
+        kiteR.lineTo(0, sz);
+        kiteR.close();
+        paint.setAlphaf(alpha * 0.68);
+        canvas.drawPath(kiteR, paint);
+      }
+
+      canvas.restore();
+    }
+
+    return rec.finishRecordingAsPicture();
+  });
+
+  return (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Picture picture={picture} />
+    </Canvas>
   );
 }
