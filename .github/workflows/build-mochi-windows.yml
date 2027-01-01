@@ -14,17 +14,75 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Patch Metro for Web Export (stub expo-sqlite WASM on web)
+      - name: Patch Metro for Web Export (safe web shims for Skia & SQLite)
         shell: bash
         run: |
+          cat << 'EOF' > skia-web-stub.js
+          const React = require('react');
+          const NullComp = () => null;
+          const noop = () => {};
+          const mkBuilder = () => ({
+            moveTo: noop, lineTo: noop, quadTo: noop, cubicTo: noop,
+            arcToOval: noop, addRect: noop, addRRect: noop, addCircle: noop,
+            close: noop, setFillType() { return this; }, build: () => null
+          });
+          const Skia = {
+            RuntimeEffect: { Make: () => null },
+            Path: { Make: mkBuilder, MakeFromSVGString: () => null },
+            PathBuilder: { Make: mkBuilder, MakeFromPath: mkBuilder },
+            Paint: () => ({ setAntiAlias: noop, setColor: noop, setAlphaf: noop, setStyle: noop, setStrokeWidth: noop, setStrokeCap: noop, setBlendMode: noop, setShader: noop, setMaskFilter: noop }),
+            PictureRecorder: () => ({ beginRecording: () => ({ save: noop, restore: noop, translate: noop, rotate: noop, scale: noop, drawPath: noop, drawCircle: noop, drawRect: noop, drawAtlas: noop, drawImageSVG: noop, drawPaint: noop }), finishRecordingAsPicture: () => null }),
+            Surface: { MakeOffscreen: () => null, Make: () => null },
+            SVG: { MakeFromString: () => null },
+            Image: { MakeImageFromEncoded: () => null },
+            Data: { fromBase64: () => null, fromBytes: () => null },
+            Shader: { MakeLinearGradient: () => null, MakeRadialGradient: () => null },
+            Color: (c) => c || 0,
+            XYWHRect: (x, y, w, h) => ({ x, y, width: w, height: h }),
+            RSXform: () => ({}),
+            Point: (x, y) => ({ x, y }),
+            Matrix: () => ({}),
+            BlurStyle: { Normal: 0, Solid: 1, Outer: 2, Inner: 3 },
+            MaskFilter: { MakeBlur: () => null },
+            PaintStyle: { Fill: 0, Stroke: 1 },
+            StrokeCap: { Butt: 0, Round: 1, Square: 2 },
+            TileMode: { Clamp: 0, Repeat: 1, Mirror: 2, Decal: 3 }
+          };
+          module.exports = new Proxy({
+            Skia,
+            Canvas: NullComp, Fill: NullComp, Picture: NullComp, Shader: NullComp,
+            ImageSVG: NullComp, Group: NullComp, Path: NullComp, Rect: NullComp,
+            RoundedRect: NullComp, Circle: NullComp, LinearGradient: NullComp,
+            RadialGradient: NullComp, BackdropBlur: NullComp, BackdropFilter: NullComp,
+            Blur: NullComp, Shadow: NullComp, Box: NullComp, BoxShadow: NullComp,
+            Image: NullComp, Line: NullComp, Oval: NullComp, Paint: NullComp,
+            BlendMode: { SrcOver: 'srcOver', Modulate: 'modulate', Screen: 'screen', Multiply: 'multiply' },
+            FilterMode: { Linear: 1, Nearest: 0 },
+            MipmapMode: { None: 0, Nearest: 1, Linear: 2 },
+            TileMode: { Clamp: 0, Repeat: 1, Mirror: 2, Decal: 3 },
+            vec: (x, y) => ({ x, y }),
+            useImage: () => null,
+            useSVG: () => null,
+            useFont: () => null
+          }, {
+            get(target, prop) {
+              if (prop in target) return target[prop];
+              if (prop === '__esModule') return true;
+              return NullComp;
+            }
+          });
+          EOF
           cat << 'EOF' > metro.config.js
+          const path = require('path');
           const { getDefaultConfig } = require('expo/metro-config');
           const config = getDefaultConfig(__dirname);
           config.resolver.assetExts.push('wasm');
           const origResolve = config.resolver.resolveRequest;
+          const skiaStub = path.resolve(__dirname, 'skia-web-stub.js');
           config.resolver.resolveRequest = (context, moduleName, platform) => {
-            if (platform === 'web' && moduleName === 'expo-sqlite') {
-              return { type: 'empty' };
+            if (platform === 'web') {
+              if (moduleName === 'expo-sqlite') return { type: 'empty' };
+              if (moduleName === '@shopify/react-native-skia') return { type: 'sourceFile', filePath: skiaStub };
             }
             if (origResolve) return origResolve(context, moduleName, platform);
             return context.resolveRequest(context, moduleName, platform);
