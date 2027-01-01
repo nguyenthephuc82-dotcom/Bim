@@ -1,0 +1,25 @@
+name: Push MochiMusic OTA Update (No Re-sign)
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Ghi chu ban cap nhat (vi du: Them theme Origami moi)'
+        required: true
+        default: 'Cap nhat MochiMusic'
+
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Push OTA update to iPhone
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest update --channel production --platform ios --message "${{ inputs.message }}" --non-interactive
