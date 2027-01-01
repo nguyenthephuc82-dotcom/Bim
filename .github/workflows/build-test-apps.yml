@@ -102,6 +102,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        - name: Patch ExpoModulesJSI Xcode 26
+        run: |
+          python3 - << 'PY'
+          p = 'node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift'
+          s = open(p).read()
+          s = s.replace('nonisolated(unsafe) let slot = buffer.baseAddress!', 'let slot = buffer.baseAddress!\n      let slotAddress = UInt(bitPattern: slot)')
+          s = s.replace('try encode(JavaScriptValue.Slot(slot), runtime)', 'let slot = UnsafeMutablePointer<facebook.jsi.Value>(bitPattern: slotAddress)!\n        try encode(JavaScriptValue.Slot(slot), runtime)')
+          open(p, 'w').write(s)
+          PY
       - name: Kênh cập nhật
         if: contains(github.event.head_commit.message, '[release]') || startsWith(github.ref_name, 'release-')
         run: node scripts/ci/set-channel.js production
