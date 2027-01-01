@@ -182,14 +182,7 @@ export function SettingsScreen({ asPage = false }: { asPage?: boolean }) {
   );
 
   // 2. Support ZYX: a plain card like the others (the pink–violet gradient is gone), thin bar toward the next milestone
-  const supportCard = (
-    <SupportCard
-      hint={next ? t('settings.supportNext', { name: theme.language === 'vi' ? next.titleVi : next.titleEn }) : t('settings.supportHint')}
-      pct={next ? pct : null}
-      amount={next ? `${usd(total)} / ${usd(next.amountUsd)}` : ''}
-      onPress={() => push({ type: 'support' })}
-    />
-  );
+  const supportCard = null;
 
   // Appearance (design B): four live previews (theme, player, dock, icon), then Language as a plain row
   const appearance = (
