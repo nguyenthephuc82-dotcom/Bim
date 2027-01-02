@@ -203,10 +203,14 @@ function OrigamiDioramaBackdrop({ preset, bg }: { preset: string; bg: string }) 
 export function AppBackground() {
   const { theme } = useTheme();
   const { type, uri, dim } = theme.background;
+  // Allow all 5 Living Origami Dioramas across EVERY UI style (Glass, Pop, Dot, Material, Minimal, Cartoon)
+  if ((type === 'preset' || !uri) && ORIGAMI_SCENES[theme.preset]) {
+    return <OrigamiDioramaBackdrop preset={theme.preset} bg={theme.colors.bg} />;
+  }
   if (theme.style === 'cartoon') return <ToonBackground />;
   if (isSkin(theme.style)) return null; // Dot / Material: plain colour
   if (theme.style === 'pop') return <PopPattern />; // Pop: plain colour, or the dots / grid pattern
-  if (type === 'preset' || !uri) { if (theme.preset === 'cover') return <CoverBackdrop />; if (ORIGAMI_SCENES[theme.preset]) return <OrigamiDioramaBackdrop preset={theme.preset} bg={theme.colors.bg} />; return null; }
+  if (type === 'preset' || !uri) { if (theme.preset === 'cover') return <CoverBackdrop />; return null; }
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {type === 'video' ? <VideoBg uri={uri} /> : <ImageBg uri={uri} />}
