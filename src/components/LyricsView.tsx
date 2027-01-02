@@ -488,26 +488,29 @@ function LyricsViewInner({
 
       const keyEnc = encodeURIComponent(apiKey);
       const isAQ = apiKey.startsWith('AQ.');
-      // Try Vertex Express endpoint first for AQ.* keys if native endpoint rejects, and fallback models cleanly
-      const endpoints = isAQ
-        ? [
-            `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
-            `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
-          ]
-        : [
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
-          ];
+      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+      type Attempt = { url: string; headers: Record<string, string> };
+      const attempts: Attempt[] = [];
+      for (const m of models) {
+        if (isAQ) {
+          attempts.push({
+            url: `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${keyEnc}`,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        attempts.push({
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        });
+      }
 
       let data: any = null;
-      let lastErr = '';
-      for (const url of endpoints) {
+      let firstErr = '';
+      for (const att of attempts) {
         try {
-          const res = await fetch(url, {
+          const res = await fetch(att.url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: att.headers,
             body,
           });
           if (res.ok) {
@@ -518,13 +521,14 @@ function LyricsViewInner({
           let shortMsg = `HTTP ${res.status}`;
           try {
             const ej = JSON.parse(errText);
-            if (ej?.error?.message) shortMsg = `Lỗi ${res.status}: ${String(ej.error.message).slice(0, 70)}`;
+            if (ej?.error?.message) shortMsg = `Lỗi ${res.status}: ${String(ej.error.message).slice(0, 75)}`;
           } catch {}
-          lastErr = shortMsg;
+          if (!firstErr) firstErr = shortMsg;
         } catch (e: any) {
-          lastErr = e?.message ? String(e.message).slice(0, 70) : 'Lỗi kết nối mạng';
+          if (!firstErr) firstErr = e?.message ? String(e.message).slice(0, 75) : 'Lỗi kết nối mạng';
         }
       }
+      const lastErr = firstErr;
 
       if (!data) throw new Error(lastErr || 'Không gọi được Gemini');
 
@@ -643,6 +647,65 @@ function LyricsViewInner({
   return (
     // Khung lời rộng ra hai bên GLOW px (nội dung lùi vào lại đúng bằng chừng đó) để quầng sáng ở mép trái/phải không bị cắt
     <View style={{ flex: 1, marginHorizontal: -GLOW }}>
+      {/* Thanh nút dịch Gemini nằm gọn phía trên khung lời — không đè chữ, không bị che ở mọi kiểu player */}
+      <View
+        style={{
+          paddingTop: !fade ? 68 : 2,
+          paddingBottom: 6,
+          paddingHorizontal: GLOW,
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: 8,
+          zIndex: 30,
+        }}
+      >
+        {!!transNotice && (
+          <View
+            style={{
+              flex: 1,
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              borderRadius: 10,
+              backgroundColor: 'rgba(15,23,42,0.9)',
+            }}
+          >
+            <Text numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11.5, lineHeight: 15 }}>
+              {transNotice}
+            </Text>
+          </View>
+        )}
+        <Pressable
+          onPress={handleGeminiTranslate}
+          hitSlop={8}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            paddingHorizontal: 11,
+            paddingVertical: 5,
+            borderRadius: 999,
+            backgroundColor: showTrans
+              ? 'rgba(255,255,255,0.28)'
+              : ink
+              ? 'rgba(0,0,0,0.14)'
+              : 'rgba(15,23,42,0.52)',
+            borderWidth: 1,
+            borderColor: ink ? inkA(ink, 0.22) : 'rgba(255,255,255,0.26)',
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          {translating ? (
+            <ActivityIndicator size="small" color={ink ?? '#FFFFFF'} />
+          ) : (
+            <Ionicons name="sparkles" size={13} color={ink ?? '#FFFFFF'} />
+          )}
+          <Text style={{ color: ink ?? '#FFFFFF', fontSize: 12, fontWeight: '700' }}>
+            {translating ? 'Đang dịch…' : showTrans ? 'Ẩn dịch' : 'Dịch Gemini'}
+          </Text>
+        </Pressable>
+      </View>
+
       {/* Mép trên và mép dưới của khung lời mờ dần (chữ tan dần khi trôi ra khỏi khung, không bị cắt ngang) */}
       <MaskedView
         style={{ flex: 1 }}
@@ -770,63 +833,6 @@ function LyricsViewInner({
         )}
       </ScrollView>
       </MaskedView>
-
-      {/* Nút dịch lời ngữ cảnh bằng Gemini AI — đặt gọn góc dưới phải, nằm trong vùng hiển thị của mọi kiểu player */}
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          bottom: !fade && h > 220 ? Math.round(h * 0.14) : 8,
-          right: GLOW + 4,
-          left: GLOW + 4,
-          alignItems: 'flex-end',
-          zIndex: 30,
-        }}
-      >
-        {!!transNotice && (
-          <View
-            style={{
-              marginBottom: 6,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 12,
-              backgroundColor: 'rgba(15,23,42,0.92)',
-              maxWidth: 290,
-            }}
-          >
-            <Text style={{ color: '#FFFFFF', fontSize: 12, lineHeight: 17 }}>{transNotice}</Text>
-          </View>
-        )}
-        <Pressable
-          onPress={handleGeminiTranslate}
-          hitSlop={8}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 5,
-            paddingHorizontal: 11,
-            paddingVertical: 6,
-            borderRadius: 999,
-            backgroundColor: showTrans
-              ? 'rgba(255,255,255,0.28)'
-              : ink
-              ? 'rgba(0,0,0,0.16)'
-              : 'rgba(15,23,42,0.52)',
-            borderWidth: 1,
-            borderColor: ink ? inkA(ink, 0.22) : 'rgba(255,255,255,0.26)',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          {translating ? (
-            <ActivityIndicator size="small" color={ink ?? '#FFFFFF'} />
-          ) : (
-            <Ionicons name="sparkles" size={13} color={ink ?? '#FFFFFF'} />
-          )}
-          <Text style={{ color: ink ?? '#FFFFFF', fontSize: 12, fontWeight: '700' }}>
-            {translating ? 'Đang dịch…' : showTrans ? 'Ẩn dịch' : 'Dịch Gemini'}
-          </Text>
-        </Pressable>
-      </View>
 
     </View>
   );
