@@ -86,11 +86,11 @@ function pickEffect(theme: ReturnType<typeof useTheme>['theme']): React.ReactEle
     // Nền ảnh/video: tuyết trắng. Nền màu (gần trắng) của bộ Snow: tuyết xanh xám vừa đủ nhìn, không lấn chữ
     return <SnowCanvas color={onMedia ? '#FFFFFF' : '#7F9FC4'} />;
   }
-  if (theme.preset === 'origami_bamboo' && on.origami_bamboo !== false) return <OrigamiWorldCanvas mode="bamboo" />;
-  if (theme.preset === 'origami_ocean' && on.origami_ocean !== false) return <OrigamiWorldCanvas mode="ocean" />;
-  if (theme.preset === 'origami_city' && on.origami_city !== false) return <OrigamiWorldCanvas mode="city" />;
-  if (theme.preset === 'origami_desert' && on.origami_desert !== false) return <OrigamiWorldCanvas mode="desert" />;
-  if (theme.preset === 'origami_sky' && on.origami_sky !== false) return <OrigamiWorldCanvas mode="sky" />;
+  // origami_bamboo: handled by lightweight GPU layered diorama in AppBackground.tsx (zero Skia overhead)
+  // origami_ocean: handled by lightweight GPU layered diorama in AppBackground.tsx (zero Skia overhead)
+  // origami_city: handled by lightweight GPU layered diorama in AppBackground.tsx (zero Skia overhead)
+  // origami_desert: handled by lightweight GPU layered diorama in AppBackground.tsx (zero Skia overhead)
+  // origami_sky: handled by lightweight GPU layered diorama in AppBackground.tsx (zero Skia overhead)
   if (theme.preset === 'green' && on.green) return <LeafCanvas />;
   if (theme.preset === 'ocean' && on.ocean) return <OceanCanvas onMedia={onMedia} />;
   if (theme.preset === 'latte' && on.latte) return <CoffeeBeans />;
