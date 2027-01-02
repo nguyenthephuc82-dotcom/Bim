@@ -6,8 +6,8 @@ import { AppState, Platform } from 'react-native';
 // URL và publishable key là thông tin CÔNG KHAI (đóng gói sẵn trong app, ai tải app cũng xem được):
 // dữ liệu được bảo vệ bằng quy tắc phân quyền (Row Level Security) trong database, không phải bằng việc giấu key.
 // TUYỆT ĐỐI không để secret key / service_role key ở đây.
-const SUPABASE_URL = 'https://ykekybcmliysyvqfyytx.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_WsvPSq1B93IpX_wMdnXKyA_ZiQ2vkqT';
+const SUPABASE_URL = 'https://uijenpwpvsgrorvofktq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KQJsj1OIuheNXVqygPo3yA_O4FbKcYw';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
