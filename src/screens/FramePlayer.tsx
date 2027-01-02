@@ -476,7 +476,7 @@ export function FrameNowPlaying({
         ) : (
           <>
             {lyrics}
-            {lyr.status === 'done' && lyr.lyrics ? <Pressable onPress={() => open(true)} accessibilityRole="button" accessibilityLabel={t('player.openLyrics')} style={StyleSheet.absoluteFill} /> : null}
+            {lyr.status === 'done' && lyr.lyrics ? <Pressable onPress={() => open(true)} accessibilityRole="button" accessibilityLabel={t('player.openLyrics')} style={{ position: 'absolute', left: 0, right: 0, top: 34, bottom: 0 }} /> : null}
           </>
         )}
       </Animated.View>
