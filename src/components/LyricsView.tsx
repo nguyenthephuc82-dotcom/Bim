@@ -67,14 +67,16 @@ const LyricLine = React.memo(function LyricLine({
   state,
   near,
   onWidth,
-  wordProgress = -1,
+  lineStart,
+  lineDur,
   translation,
 }: {
   text: string;
   state: LineState;
   near: boolean;
   onWidth?: (w: number) => void;
-  wordProgress?: number;
+  lineStart?: number | null;
+  lineDur?: number;
   translation?: string;
 }) {
   const lit = state === 'active' || state === 'plain';
@@ -89,18 +91,52 @@ const LyricLine = React.memo(function LyricLine({
     const cfg = { duration: 300, easing: Easing.out(Easing.quad), useNativeDriver: USE_NATIVE };
     Animated.parallel([Animated.timing(a, { toValue: lit ? 1 : 0, ...cfg }), Animated.timing(d, { toValue: DIM[state], ...cfg })]).start();
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const wordByWord = state === 'active' && lineStart != null && (lineDur ?? 0) > 0;
+  const [prog, setProg] = useState(0);
+
+  // Smooth 60fps requestAnimationFrame loop ONLY on the single active line (zero re-render on other lines!)
+  useEffect(() => {
+    if (!wordByWord || lineStart == null || !lineDur) {
+      setProg(0);
+      return;
+    }
+    let alive = true;
+    let raf = 0;
+    let lastDrawn = -1;
+    const step = () => {
+      if (!alive) return;
+      if (AppState.currentState === 'active') {
+        const now =
+          musicSupported && playClock.at
+            ? playClock.t + (playClock.playing ? ((Date.now() - playClock.at) / 1000) * getLiveRate() : 0)
+            : lineStart;
+        const pVal = Math.max(0, Math.min(1, (now - lineStart) / lineDur));
+        // Only trigger React update when progress visibly advances (~1.2% step = silky smooth, low CPU)
+        if (Math.abs(pVal - lastDrawn) >= 0.012 || (pVal >= 1 && lastDrawn < 1)) {
+          lastDrawn = pVal;
+          setProg(pVal);
+        }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [wordByWord, lineStart, lineDur]);
+
   const ink = useInk();
   const base = ink ? { color: inkA(ink, state === 'browse' ? 0.5 : 0.3) } : state === 'browse' ? styles.browse : styles.dim;
   const on = ink ? { color: ink } : styles.active;
   const k = React.useContext(ScaleCtx);
   const size = k === 1 ? null : { fontSize: Math.round(30 * k), lineHeight: Math.round(38 * k) };
-  const wordByWord = state === 'active' && wordProgress >= 0;
 
-  // Apple Music Sing style: progressive word-by-word highlight weighted by word length
   const tokens = useMemo(() => {
     if (!wordByWord) return null;
-    const parts = text.split(/(\s+)/).filter((p) => p.length > 0);
-    const totalChars = Math.max(1, parts.reduce((sum, p) => sum + (p.trim() ? p.length : 0), 0));
+    const parts = text.split(/(\s+)/).filter((part) => part.length > 0);
+    const totalChars = Math.max(1, parts.reduce((sum, part) => sum + (part.trim() ? part.length : 0), 0));
     let acc = 0;
     return parts.map((part) => {
       const len = part.trim() ? part.length : 0;
@@ -112,9 +148,9 @@ const LyricLine = React.memo(function LyricLine({
   }, [text, wordByWord]);
 
   const transColor = ink
-    ? inkA(ink, lit ? 0.78 : 0.38)
+    ? inkA(ink, lit ? 0.8 : 0.38)
     : lit
-    ? 'rgba(255,255,255,0.82)'
+    ? 'rgba(255,255,255,0.84)'
     : 'rgba(255,255,255,0.38)';
 
   return (
@@ -127,20 +163,21 @@ const LyricLine = React.memo(function LyricLine({
           >
             {tokens.map((tk, idx) => {
               if (tk.isSpace) return <Text key={idx}>{tk.part}</Text>;
-              const sung = wordProgress >= tk.end;
-              const singing = wordProgress >= tk.start && wordProgress < tk.end;
-              const color = sung || singing
-                ? (ink ?? '#FFFFFF')
-                : ink
-                ? inkA(ink, 0.34)
-                : 'rgba(255,255,255,0.34)';
-              const glow = !ink && (sung || singing)
-                ? {
-                    textShadowColor: singing ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.52)',
-                    textShadowRadius: singing ? 16 : 10,
-                    textShadowOffset: { width: 0, height: 0 },
-                  }
-                : undefined;
+              const span = Math.max(0.06, tk.end - tk.start);
+              // Overlapping soft wave so each word glides smoothly from dim to bright like Apple Music Sing
+              const raw = (prog - tk.start + span * 0.25) / (span * 1.25);
+              const clamped = Math.max(0, Math.min(1, raw));
+              const eased = clamped * clamped * (3 - 2 * clamped);
+              const alpha = 0.30 + 0.70 * eased;
+              const color = ink ? inkA(ink, alpha) : `rgba(255,255,255,${alpha.toFixed(2)})`;
+              const glow =
+                !ink && eased > 0.2
+                  ? {
+                      textShadowColor: `rgba(255,255,255,${(0.55 * eased).toFixed(2)})`,
+                      textShadowRadius: Math.round(4 + 9 * eased),
+                      textShadowOffset: { width: 0, height: 0 },
+                    }
+                  : undefined;
               return (
                 <Text key={idx} style={[{ color }, glow]}>
                   {tk.part}
@@ -152,7 +189,6 @@ const LyricLine = React.memo(function LyricLine({
           <>
             <KText
               style={[styles.line, size, base, { opacity: d }]}
-              // widest wrapped line of this lyric: the Pop marker stretches to it
               onTextLayout={onWidth ? (e) => onWidth(Math.max(0, ...e.nativeEvent.lines.map((l) => l.width))) : undefined}
             >
               {text}
@@ -386,7 +422,6 @@ function LyricsViewInner({
   };
   const synced = !!lyrics?.synced;
   const [cur, setCur] = useState(() => (synced ? currentIndex(rows, readTime() + offset) : -1));
-  const [liveTime, setLiveTime] = useState(() => readTime() + offset);
   const curRef = useRef(cur);
   curRef.current = cur;
   useEffect(() => {
@@ -395,19 +430,17 @@ function LyricsViewInner({
       return;
     }
     const tick = () => {
-      if (AppState.currentState !== 'active') return; // ở nền / tắt màn hình: không đọc thời gian, không vẽ lại lời
-      if (!activeRef.current) return; // player đang đóng (ẩn): không cần theo lời
-      const now = readTime() + offsetRef.current;
-      const i = currentIndex(rows, now);
+      if (AppState.currentState !== 'active') return;
+      if (!activeRef.current) return;
+      const i = currentIndex(rows, readTime() + offsetRef.current);
       setCur((c) => (c === i ? c : i));
-      setLiveTime(now);
     };
     tick();
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
   }, [rows, synced]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Gemini AI contextual full-song lyrics translation (cached per track)
+  // Gemini AI contextual full-song lyrics translation (supports both AQ.* Vertex Express keys & AIza* AI Studio keys)
   const cacheKey = useMemo(() => `mochi.trans.${track.id || track.title}`, [track.id, track.title]);
   const [transMap, setTransMap] = useState<Record<number, string> | null>(null);
   const [showTrans, setShowTrans] = useState(false);
@@ -429,7 +462,7 @@ function LyricsViewInner({
     }
     const apiKey = (kvGet<string>('mochi.geminiKey') ?? '').trim();
     if (!apiKey) {
-      setTransNotice('Vào Cài đặt → Gemini API Key để dán key miễn phí (aistudio.google.com)');
+      setTransNotice('Vào Cài đặt → Gemini API Key để dán key miễn phí');
       setTimeout(() => setTransNotice(null), 4500);
       return;
     }
@@ -442,29 +475,67 @@ function LyricsViewInner({
     setTransNotice(null);
     try {
       const prompt = [
-        `Bạn là dịch giả lời bài hát chuyên nghiệp. Hãy dịch toàn bộ lời bài hát "${track.title}" của "${track.artist}" sang tiếng Việt tự nhiên, giàu cảm xúc, bám sát NGỮ CẢNH cả bài (tuyệt đối không dịch word-by-word khô cứng).`,
+        `Bạn là dịch giả lời bài hát chuyên nghiệp. Hãy dịch toàn bộ lời bài hát "${track.title}" của "${track.artist}" sang tiếng Việt tự nhiên, giàu cảm xúc, bám sát NGỮ CẢNH cả bài (tuyệt đối không dịch word-by-word).`,
         `Nếu một câu đã là tiếng Việt sẵn thì trả về chuỗi rỗng "".`,
-        `Trả về DUY NHẤT một mảng JSON gồm đúng ${singRows.length} chuỗi, khớp thứ tự 1-1 với các câu sau:`,
+        `Trả về DUY NHẤT một mảng JSON gồm đúng ${singRows.length} chuỗi theo đúng thứ tự:`,
         JSON.stringify(singRows.map((x) => x.text)),
       ].join('\n');
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
-          }),
+      const body = JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
+      });
+
+      const keyEnc = encodeURIComponent(apiKey);
+      const isAQ = apiKey.startsWith('AQ.');
+      // Try Vertex Express endpoint first for AQ.* keys if native endpoint rejects, and fallback models cleanly
+      const endpoints = isAQ
+        ? [
+            `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
+            `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
+          ]
+        : [
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keyEnc}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${keyEnc}`,
+          ];
+
+      let data: any = null;
+      let lastErr = '';
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+          });
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+          const errText = await res.text().catch(() => '');
+          let shortMsg = `HTTP ${res.status}`;
+          try {
+            const ej = JSON.parse(errText);
+            if (ej?.error?.message) shortMsg = `Lỗi ${res.status}: ${String(ej.error.message).slice(0, 70)}`;
+          } catch {}
+          lastErr = shortMsg;
+        } catch (e: any) {
+          lastErr = e?.message ? String(e.message).slice(0, 70) : 'Lỗi kết nối mạng';
         }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
-      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-      const arr = JSON.parse(cleaned);
-      if (!Array.isArray(arr)) throw new Error('Invalid JSON');
+      }
+
+      if (!data) throw new Error(lastErr || 'Không gọi được Gemini');
+
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '').trim();
+      const firstBracket = cleaned.indexOf('[');
+      const lastBracket = cleaned.lastIndexOf(']');
+      const jsonStr = firstBracket >= 0 && lastBracket > firstBracket ? cleaned.slice(firstBracket, lastBracket + 1) : cleaned;
+      const arr = JSON.parse(jsonStr);
+      if (!Array.isArray(arr)) throw new Error('Gemini trả về sai định dạng');
+
       const map: Record<number, string> = {};
       singRows.forEach((sr, j) => {
         const translated = typeof arr[j] === 'string' ? arr[j].trim() : '';
@@ -475,9 +546,9 @@ function LyricsViewInner({
       kvSet(cacheKey, map);
       setTransMap(map);
       setShowTrans(true);
-    } catch {
-      setTransNotice('Không dịch được — kiểm tra lại Gemini API Key hoặc mạng nhé');
-      setTimeout(() => setTransNotice(null), 4000);
+    } catch (e: any) {
+      setTransNotice(e?.message ? String(e.message) : 'Không dịch được — thử lại nhé');
+      setTimeout(() => setTransNotice(null), 5500);
     } finally {
       setTranslating(false);
     }
@@ -670,11 +741,11 @@ function LyricsViewInner({
             >
               <LyricLine
                 text={l.text}
-                wordProgress={(() => {
-                  if (!synced || !active || l.t == null) return -1;
+                lineStart={synced && active ? l.t : null}
+                lineDur={(() => {
+                  if (!synced || !active || l.t == null) return 0;
                   const nextT = i + 1 < rows.length && rows[i + 1].t != null ? rows[i + 1].t! : l.t + singFor(l.text);
-                  const dur = Math.max(0.8, Math.min(nextT - l.t, singFor(l.text) * 1.45));
-                  return Math.max(0, Math.min(1, (liveTime - l.t) / dur));
+                  return Math.max(0.8, Math.min(nextT - l.t, singFor(l.text) * 1.45));
                 })()}
                 translation={showTrans && transMap ? transMap[i] : undefined}
                 onWidth={
@@ -700,50 +771,61 @@ function LyricsViewInner({
       </ScrollView>
       </MaskedView>
 
-      {/* Nút dịch lời ngữ cảnh bằng Gemini AI */}
-      <View pointerEvents="box-none" style={{ position: 'absolute', top: 6, right: GLOW + 8, left: GLOW + 8, alignItems: 'flex-end', zIndex: 30 }}>
-        <Pressable
-          onPress={handleGeminiTranslate}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingHorizontal: 12,
-            paddingVertical: 7,
-            borderRadius: 999,
-            backgroundColor: showTrans
-              ? 'rgba(255,255,255,0.28)'
-              : ink
-              ? 'rgba(0,0,0,0.14)'
-              : 'rgba(255,255,255,0.16)',
-            borderWidth: 1,
-            borderColor: ink ? inkA(ink, 0.2) : 'rgba(255,255,255,0.25)',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          {translating ? (
-            <ActivityIndicator size="small" color={ink ?? '#FFFFFF'} />
-          ) : (
-            <Ionicons name="sparkles" size={14} color={ink ?? '#FFFFFF'} />
-          )}
-          <Text style={{ color: ink ?? '#FFFFFF', fontSize: 12.5, fontWeight: '700' }}>
-            {translating ? 'Đang dịch…' : showTrans ? 'Ẩn dịch' : 'Dịch Gemini'}
-          </Text>
-        </Pressable>
+      {/* Nút dịch lời ngữ cảnh bằng Gemini AI — đặt gọn góc dưới phải, nằm trong vùng hiển thị của mọi kiểu player */}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          bottom: !fade && h > 220 ? Math.round(h * 0.14) : 8,
+          right: GLOW + 4,
+          left: GLOW + 4,
+          alignItems: 'flex-end',
+          zIndex: 30,
+        }}
+      >
         {!!transNotice && (
           <View
             style={{
-              marginTop: 6,
+              marginBottom: 6,
               paddingHorizontal: 12,
               paddingVertical: 8,
               borderRadius: 12,
-              backgroundColor: 'rgba(15,23,42,0.88)',
+              backgroundColor: 'rgba(15,23,42,0.92)',
               maxWidth: 290,
             }}
           >
             <Text style={{ color: '#FFFFFF', fontSize: 12, lineHeight: 17 }}>{transNotice}</Text>
           </View>
         )}
+        <Pressable
+          onPress={handleGeminiTranslate}
+          hitSlop={8}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            paddingHorizontal: 11,
+            paddingVertical: 6,
+            borderRadius: 999,
+            backgroundColor: showTrans
+              ? 'rgba(255,255,255,0.28)'
+              : ink
+              ? 'rgba(0,0,0,0.16)'
+              : 'rgba(15,23,42,0.52)',
+            borderWidth: 1,
+            borderColor: ink ? inkA(ink, 0.22) : 'rgba(255,255,255,0.26)',
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          {translating ? (
+            <ActivityIndicator size="small" color={ink ?? '#FFFFFF'} />
+          ) : (
+            <Ionicons name="sparkles" size={13} color={ink ?? '#FFFFFF'} />
+          )}
+          <Text style={{ color: ink ?? '#FFFFFF', fontSize: 12, fontWeight: '700' }}>
+            {translating ? 'Đang dịch…' : showTrans ? 'Ẩn dịch' : 'Dịch Gemini'}
+          </Text>
+        </Pressable>
       </View>
 
     </View>
