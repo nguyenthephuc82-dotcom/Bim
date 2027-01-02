@@ -355,22 +355,7 @@ export function AccountDrawer() {
   const supBg = dot ? text : C.accent;
   const supFg = dot ? C.bg : C.onAccent;
   const supR = toon ? 20 : mat ? 28 : pop ? 18 : 20;
-  const supportEl = (
-    <Animated.View entering={fade()}>
-      <Tap kind="card" radius={supR} shadow={tapShadow} onPress={go(() => push({ type: 'support' }))} accessibilityLabel={t('drawer.supportTitle')} style={[styles.support, { borderRadius: supR }, pop && { borderWidth: Math.min(popMode.line, 2.5), borderColor: popMode.ink }, toon ? { height: 64, paddingTop: 8 } : { backgroundColor: supBg }]}>
-        {toon ? <ToonFill color={C.accent} snow={0.7} /> : null}
-        {/* clipped on its own layer, so the hard shadow and the snow are not cut off */}
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: supR - (pop ? 2 : 0), borderCurve: 'continuous' }, toon && { top: 14 }]}>
-          <Sweep width={W - 32} />
-        </View>
-        <Ionicons name="heart-outline" size={22} color={supFg} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ color: supFg, fontSize: 15, fontWeight: '600' }}>{t('drawer.supportTitle')}</Text>
-          <Text numberOfLines={1} style={{ color: supFg, fontSize: 12 }}>{t('drawer.sub.support')}</Text>
-        </View>
-      </Tap>
-    </Animated.View>
-  );
+  const supportEl = null;
 
   const row = (key: string, label: string, value: string | null, run: () => void) => (
     <Pressable key={key} onPress={run} accessibilityRole="button" accessibilityLabel={value ? `${label}: ${value}` : label} style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
