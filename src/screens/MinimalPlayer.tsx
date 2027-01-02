@@ -18,7 +18,7 @@ import { Text } from '../components/T';
 import { Tap } from '../components/Tap';
 import { SmartImage } from '../components/Cover';
 import { Slider } from '../components/Slider';
-import { LyricsView } from '../components/LyricsView';
+import { GeminiTranslateBtn, LyricsView } from '../components/LyricsView';
 import { PlayPauseGlyph, SkipGlyph } from '../components/PlayerIcons';
 import { QueueSheet } from '../components/QueueSheet';
 import { useSoundSheet } from '../components/SoundSheet';
@@ -310,13 +310,19 @@ export function MinimalNowPlaying({
         </Animated.View>
       </CloseZone>
 
-      <Animated.View pointerEvents="none" accessibilityElementsHidden={full} importantForAccessibility={full ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 28, right: 28, top: nameTop }, nameOut]}>
-        <Text numberOfLines={long ? 2 : 1} style={{ color: pal.ink, textAlign: 'center', fontSize: long ? 19 : 25, lineHeight: long ? 25 : 32, fontWeight: '600', letterSpacing: -0.3 }}>{title}</Text>
+      <Animated.View pointerEvents={full ? 'none' : 'box-none'} accessibilityElementsHidden={full} importantForAccessibility={full ? 'no-hide-descendants' : 'auto'} style={[{ position: 'absolute', left: 24, right: 24, top: nameTop }, nameOut]}>
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Text numberOfLines={long ? 2 : 1} style={{ color: pal.ink, textAlign: 'center', fontSize: long ? 19 : 25, lineHeight: long ? 25 : 32, fontWeight: '600', letterSpacing: -0.3, flexShrink: 1 }}>{title}</Text>
+          <GeminiTranslateBtn ink={pal.ink} compact />
+        </View>
         <Text numberOfLines={1} style={{ color: pal.soft, textAlign: 'center', fontSize: 16, lineHeight: 24 }}>{artist}</Text>
       </Animated.View>
-      <Animated.View pointerEvents="none" accessibilityElementsHidden={!full} importantForAccessibility={full ? 'auto' : 'no-hide-descendants'} style={[{ position: 'absolute', left: cornerX + SMALL + 14, right: 24, top: roomTop, height: SMALL, justifyContent: 'center' }, nameIn]}>
-        <Text numberOfLines={2} style={{ color: pal.ink, fontSize: 19, lineHeight: 24, fontWeight: '600' }}>{title}</Text>
-        <Text numberOfLines={1} style={{ color: pal.soft, fontSize: 15, marginTop: 2 }}>{artist}</Text>
+      <Animated.View pointerEvents={full ? 'box-none' : 'none'} accessibilityElementsHidden={!full} importantForAccessibility={full ? 'auto' : 'no-hide-descendants'} style={[{ position: 'absolute', left: cornerX + SMALL + 14, right: 20, top: roomTop, height: SMALL, flexDirection: 'row', alignItems: 'center', gap: 8 }, nameIn]}>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={2} style={{ color: pal.ink, fontSize: 19, lineHeight: 24, fontWeight: '600' }}>{title}</Text>
+          <Text numberOfLines={1} style={{ color: pal.soft, fontSize: 15, marginTop: 2 }}>{artist}</Text>
+        </View>
+        <GeminiTranslateBtn ink={pal.ink} compact />
       </Animated.View>
       {words ? (
         <Animated.View pointerEvents={full ? 'auto' : 'none'} style={[{ position: 'absolute', left: 28, right: 24, top: wordsTop, height: wordsH }, wordsIn]}>

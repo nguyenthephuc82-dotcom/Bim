@@ -24,7 +24,7 @@ import { Text } from '../components/T';
 import { Tap } from '../components/Tap';
 import { Slider } from '../components/Slider';
 import { SmartImage } from '../components/Cover';
-import { LyricsView } from '../components/LyricsView';
+import { GeminiTranslateBtn, LyricsView } from '../components/LyricsView';
 import { SpaceLyrics } from '../components/SpaceLyrics';
 import { QueueSheet } from '../components/QueueSheet';
 import { CloseZone, usePlayerActive } from '../components/PlayerTransition';
@@ -452,9 +452,12 @@ export function HaloNowPlaying({
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, top, height: HEAD, justifyContent: 'center' }, titleA]}>
         <Text numberOfLines={1} style={{ color: pal.fg, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: smallLeft + SMALL + 10, right: 16, top, height: HEAD, justifyContent: 'center' }, titleB]}>
-        <Text numberOfLines={1} style={{ color: pal.fg, fontSize: 17, fontWeight: '700' }}>{title}</Text>
-        <Text numberOfLines={1} style={{ color: pal.soft, fontSize: 13, fontWeight: '600', marginTop: 1 }}>{artist}</Text>
+      <Animated.View pointerEvents={full ? 'box-none' : 'none'} style={[{ position: 'absolute', left: smallLeft + SMALL + 10, right: 16, top, height: HEAD, flexDirection: 'row', alignItems: 'center', gap: 8 }, titleB]}>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ color: pal.fg, fontSize: 17, fontWeight: '700' }}>{title}</Text>
+          <Text numberOfLines={1} style={{ color: pal.soft, fontSize: 13, fontWeight: '600', marginTop: 1 }}>{artist}</Text>
+        </View>
+        <GeminiTranslateBtn ink={pal.light ? pal.fg : undefined} compact />
       </Animated.View>
 
       {/* previous / next: the empty strips beside the cover (not while the lyrics are open) */}

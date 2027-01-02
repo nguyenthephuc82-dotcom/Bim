@@ -1,3 +1,4 @@
+import { GeminiTranslateBtn } from '../components/LyricsView';
 // Player kiểu "Đĩa than" (Cài đặt → Kiểu player → Đĩa than), dựng theo trang thử "ZYX – Player Đĩa than":
 //  - nền: gradient tách màu từ ảnh bìa (theme/coverGradient), loang trôi liên tục
 //  - đĩa than khổng lồ có tâm ở góc trên trái màn hình, chỉ thấy một phần tư; nhãn giữa đĩa = ảnh bìa bài hát
@@ -683,9 +684,12 @@ export const VinylPlayer = React.memo(function VinylPlayer(p: VinylProps) {
       </View>
 
       {/* nghệ sĩ + tên bài, canh giữa trên viên kính */}
-      <View pointerEvents="none" style={[styles.info, { bottom: ctlBottom + 68 + 12 + PILL + 16 }]}>
+      <View pointerEvents="box-none" style={[styles.info, { bottom: ctlBottom + 68 + 12 + PILL + 16 }]}>
         <Text numberOfLines={1} style={styles.artist}>{p.artist}</Text>
-        <Text numberOfLines={1} style={styles.title}>{p.title}</Text>
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, maxWidth: '100%' }}>
+          <Text numberOfLines={1} style={[styles.title, { flexShrink: 1 }]}>{p.title}</Text>
+          <GeminiTranslateBtn compact />
+        </View>
       </View>
 
       {/* viên kính ( ❤️ | hiệu ứng ), ngay trên 3 nút */}
@@ -752,10 +756,13 @@ function LandPanel({
         </Pressable>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} pointerEvents="box-none">
-        <View style={{ flex: 1, minWidth: 0 }} pointerEvents="none">
+        <View style={{ flex: 1, minWidth: 0 }} pointerEvents="box-none">
           <Animated.View style={lyrStyle}>
             <Text numberOfLines={1} style={styles.artist}>{p.artist}</Text>
-            <Text numberOfLines={1} style={[styles.title, { fontSize: 20 }]}>{p.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text numberOfLines={1} style={[styles.title, { fontSize: 20, flexShrink: 1 }]}>{p.title}</Text>
+              <GeminiTranslateBtn compact />
+            </View>
           </Animated.View>
         </View>
         <View style={{ flexDirection: 'row' }}>
