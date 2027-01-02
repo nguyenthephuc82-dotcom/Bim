@@ -22,37 +22,48 @@ const ORIGAMI_SCENES: Record<string, any> = {
 const OCEAN_BG = require('../../assets/origami/ocean-bg.jpg');
 const OCEAN_BOAT = require('../../assets/origami/ocean-boat.png');
 const OCEAN_WAVE = require('../../assets/origami/ocean-wave.png');
+const BAMBOO_BG = require('../../assets/origami/bamboo-bg.jpg');
+const BAMBOO_STALKS = require('../../assets/origami/bamboo-stalks.png');
+const SKY_BG = require('../../assets/origami/sky-bg.jpg');
+const SKY_BALLOON = require('../../assets/origami/sky-balloon.png');
+const CITY_BG = require('../../assets/origami/city-bg.jpg');
+const CITY_LANTERNS = require('../../assets/origami/city-lanterns.png');
+const DESERT_BG = require('../../assets/origami/desert-bg.jpg');
+const DESERT_CARAVAN = require('../../assets/origami/desert-caravan.png');
 
-// 3-Layer Living Origami Ocean Diorama (0% CPU on A11 Bionic — pure GPU CoreAnimation transforms!)
-function LivingOrigamiOcean({ bg }: { bg: string }) {
-  const { Image } = require('expo-image') as typeof import('expo-image');
-  const bob = useSharedValue(0);
-  const rock = useSharedValue(0);
-  const swell = useSharedValue(0);
-
+// Shared lightweight GPU wave clocks (pauses automatically when app leaves foreground — 0% CPU on A11 Bionic!)
+function useDioramaClock(d1: number, d2: number, d3: number) {
+  const v1 = useSharedValue(0);
+  const v2 = useSharedValue(0);
+  const v3 = useSharedValue(0);
   useEffect(() => {
     const start = () => {
-      bob.value = withRepeat(withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.sin) }), -1, true);
-      rock.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
-      swell.value = withRepeat(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }), -1, true);
+      v1.value = withRepeat(withTiming(1, { duration: d1, easing: Easing.inOut(Easing.sin) }), -1, true);
+      v2.value = withRepeat(withTiming(1, { duration: d2, easing: Easing.inOut(Easing.sin) }), -1, true);
+      v3.value = withRepeat(withTiming(1, { duration: d3, easing: Easing.inOut(Easing.sin) }), -1, true);
     };
     start();
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'active') start();
       else {
-        cancelAnimation(bob);
-        cancelAnimation(rock);
-        cancelAnimation(swell);
+        cancelAnimation(v1);
+        cancelAnimation(v2);
+        cancelAnimation(v3);
       }
     });
     return () => {
       sub.remove();
-      cancelAnimation(bob);
-      cancelAnimation(rock);
-      cancelAnimation(swell);
+      cancelAnimation(v1);
+      cancelAnimation(v2);
+      cancelAnimation(v3);
     };
-  }, [bob, rock, swell]);
+  }, [v1, v2, v3, d1, d2, d3]);
+  return { v1, v2, v3 };
+}
 
+function LivingOrigamiOcean({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const { v1: bob, v2: rock, v3: swell } = useDioramaClock(2800, 3600, 4200);
   const boatStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: -10 + swell.value * 20 },
@@ -60,43 +71,111 @@ function LivingOrigamiOcean({ bg }: { bg: string }) {
       { rotate: `${(-5.2 + rock.value * 10.4).toFixed(2)}deg` },
     ],
   }));
-
   const waveStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: 11 - swell.value * 22 },
-      { translateY: -3 + bob.value * 5 },
-    ],
+    transform: [{ translateX: 11 - swell.value * 22 }, { translateY: -3 + bob.value * 5 }],
   }));
-
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
       <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
-        {/* Layer 1: Vintage cream sky + coral paper sun + Mt. Fuji + distant waves */}
         <Image source={OCEAN_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
-        {/* Layer 2: Handcrafted paper sailboat rocking & bobbing on the ocean */}
-        <Animated.View
-          style={[
-            { position: 'absolute', right: '11%', bottom: '12%', width: 152, height: 152 },
-            boatStyle,
-          ]}
-        >
+        <Animated.View style={[{ position: 'absolute', right: '11%', bottom: '12%', width: 152, height: 152 }, boatStyle]}>
           <Image source={OCEAN_BOAT} contentFit="contain" style={{ width: '100%', height: '100%' }} />
         </Animated.View>
-        {/* Layer 3: Foreground paper-cut wave crest swaying in front of the hull */}
-        <Animated.View
-          style={[
-            { position: 'absolute', left: '-7%', right: '-7%', bottom: -6, height: '100%' },
-            waveStyle,
-          ]}
-        >
+        <Animated.View style={[{ position: 'absolute', left: '-7%', right: '-7%', bottom: -6, height: '100%' }, waveStyle]}>
           <Image source={OCEAN_WAVE} contentFit="cover" contentPosition="bottom" style={{ width: '100%', height: '100%' }} />
         </Animated.View>
-        {/* Seamless blend into deep navy app background */}
-        <LinearGradient
-          colors={['rgba(0,0,0,0)', bg + 'B8', bg]}
-          locations={[0.52, 0.86, 1]}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '38%' }}
-        />
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.52, 0.86, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '38%' }} />
+      </View>
+    </View>
+  );
+}
+
+function LivingOrigamiBamboo({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const { v1: sway, v2: breath } = useDioramaClock(3800, 5200, 6000);
+  const stalksStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -7 + sway.value * 14 },
+      { translateY: -2 + breath.value * 4 },
+      { rotate: `${(-1.8 + sway.value * 3.6).toFixed(2)}deg` },
+    ],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
+        <Image source={BAMBOO_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
+        <Animated.View style={[{ position: 'absolute', left: '-5%', right: '-5%', top: '-4%', bottom: -6 }, stalksStyle]}>
+          <Image source={BAMBOO_STALKS} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.52, 0.86, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '38%' }} />
+      </View>
+    </View>
+  );
+}
+
+function LivingOrigamiSky({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const { v1: floatY, v2: tilt, v3: driftX } = useDioramaClock(3200, 4400, 5600);
+  const balloonStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -9 + driftX.value * 18 },
+      { translateY: -11 + floatY.value * 22 },
+      { rotate: `${(-3.2 + tilt.value * 6.4).toFixed(2)}deg` },
+    ],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
+        <Image source={SKY_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
+        <Animated.View style={[{ position: 'absolute', left: '16%', top: '20%', width: 126, height: 126 }, balloonStyle]}>
+          <Image source={SKY_BALLOON} contentFit="contain" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.54, 0.87, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '36%' }} />
+      </View>
+    </View>
+  );
+}
+
+function LivingOrigamiCity({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const { v1: rise, v2: drift, v3: pulse } = useDioramaClock(3600, 4800, 4200);
+  const lanternStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -8 + drift.value * 16 },
+      { translateY: 9 - rise.value * 18 },
+      { scale: 0.96 + pulse.value * 0.06 },
+    ],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
+        <Image source={CITY_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
+        <Animated.View style={[{ position: 'absolute', left: '4%', right: '4%', top: '6%', height: '62%' }, lanternStyle]}>
+          <Image source={CITY_LANTERNS} contentFit="contain" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.54, 0.87, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '36%' }} />
+      </View>
+    </View>
+  );
+}
+
+function LivingOrigamiDesert({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const { v1: glide, v2: shimmer } = useDioramaClock(5400, 3800, 4600);
+  const caravanStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -14 + glide.value * 28 },
+      { translateY: -2 + shimmer.value * 4 },
+    ],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
+        <Image source={DESERT_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
+        <Animated.View style={[{ position: 'absolute', left: '-7%', right: '-7%', bottom: -4, height: '100%' }, caravanStyle]}>
+          <Image source={DESERT_CARAVAN} contentFit="cover" contentPosition="bottom" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.54, 0.87, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '36%' }} />
       </View>
     </View>
   );
@@ -104,6 +183,10 @@ function LivingOrigamiOcean({ bg }: { bg: string }) {
 
 function OrigamiDioramaBackdrop({ preset, bg }: { preset: string; bg: string }) {
   if (preset === 'origami_ocean') return <LivingOrigamiOcean bg={bg} />;
+  if (preset === 'origami_bamboo') return <LivingOrigamiBamboo bg={bg} />;
+  if (preset === 'origami_sky') return <LivingOrigamiSky bg={bg} />;
+  if (preset === 'origami_city') return <LivingOrigamiCity bg={bg} />;
+  if (preset === 'origami_desert') return <LivingOrigamiDesert bg={bg} />;
   const src = ORIGAMI_SCENES[preset];
   if (!src) return null;
   const { Image } = require('expo-image') as typeof import('expo-image');
@@ -111,11 +194,7 @@ function OrigamiDioramaBackdrop({ preset, bg }: { preset: string; bg: string }) 
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
       <View style={{ width: '100%', height: '39%', overflow: 'hidden' }}>
         <Image source={src} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={280} />
-        <LinearGradient
-          colors={['rgba(0,0,0,0)', bg + 'B8', bg]}
-          locations={[0.48, 0.84, 1]}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '42%' }}
-        />
+        <LinearGradient colors={['rgba(0,0,0,0)', bg + 'B8', bg]} locations={[0.48, 0.84, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '42%' }} />
       </View>
     </View>
   );
