@@ -1044,8 +1044,8 @@ function Boot({ children }: { children: React.ReactNode }) {
     <>
       {ready && children}
       {(!ready || !minOk) && (
-        <RAnimated.View exiting={FadeOut.duration(360)} style={[StyleSheet.absoluteFill, { zIndex: 2000, elevation: 2000, backgroundColor: night ? '#0B0B0F' : '#F2E7C9', alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="ZYX">
-          <Image source={night ? require('./assets/app-icons/zxal-teal-dark.png') : require('./assets/icon.png')} fadeDuration={0} onLoadEnd={dropSplash} style={{ width: 200, height: 200 }} />
+        <RAnimated.View exiting={FadeOut.duration(360)} style={[StyleSheet.absoluteFill, { zIndex: 2000, elevation: 2000, backgroundColor: night ? '#10162E' : '#E8F0E5', alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="MochiMusic">
+          <Image source={require('./assets/zxal-mark.png')} resizeMode="contain" fadeDuration={0} onLoadEnd={dropSplash} style={{ width: 210, height: 210 }} />
         </RAnimated.View>
       )}
     </>
