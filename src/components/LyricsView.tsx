@@ -55,12 +55,174 @@ const DIM: Record<LineState, number> = { active: 0, near: 1, far: 0.6, browse: 1
 // (no glow then: a light glow around dark text looks dirty)
 const InkCtx = React.createContext<string | null>(null);
 const inkA = (ink: string, a: number) => {
-  const h = ink.replace('#', '');
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(ink.trim());
+  if (!m) return `rgba(255,255,255,${a})`;
+  const h = m[1];
   return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
 };
 const useInk = () => React.useContext(InkCtx);
 // Pop player: the line being sung gets a highlighter-pen background in this colour
 const MarkCtx = React.createContext<string | null>(null);
+
+// Shared Gemini Translate controller so the ✨ Dịch button sits right next to the song title in EVERY player
+type GeminiUiState = { show: boolean; loading: boolean; notice: string | null; hasLyrics: boolean };
+let gState: GeminiUiState = { show: false, loading: false, notice: null, hasLyrics: false };
+let gTrigger: (() => void) | null = null;
+const gListeners = new Set<() => void>();
+function emitGemini(next: Partial<GeminiUiState>) {
+  gState = { ...gState, ...next };
+  gListeners.forEach((fn) => fn());
+}
+
+export function GeminiTranslateBtn({ ink, compact }: { ink?: string; compact?: boolean }) {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const l = () => bump((n) => n + 1);
+    gListeners.add(l);
+    return () => {
+      gListeners.delete(l);
+    };
+  }, []);
+  const fg = ink ?? '#FFFFFF';
+  return (
+    <View style={{ alignItems: 'flex-end', zIndex: 40 }}>
+      <Pressable
+        onPress={() => gTrigger?.()}
+        hitSlop={8}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingHorizontal: compact ? 8 : 10,
+          paddingVertical: compact ? 4 : 5,
+          borderRadius: 999,
+          backgroundColor: gState.show
+            ? 'rgba(255,255,255,0.28)'
+            : ink
+            ? 'rgba(0,0,0,0.12)'
+            : 'rgba(255,255,255,0.16)',
+          borderWidth: 1,
+          borderColor: ink ? inkA(ink, 0.22) : 'rgba(255,255,255,0.26)',
+          opacity: pressed ? 0.65 : 1,
+        })}
+      >
+        {gState.loading ? (
+          <ActivityIndicator size="small" color={fg} />
+        ) : (
+          <Ionicons name="sparkles" size={compact ? 12 : 13} color={fg} />
+        )}
+        <Text numberOfLines={1} style={{ color: fg, fontSize: compact ? 11 : 12, fontWeight: '700' }}>
+          {gState.loading ? 'Đang dịch…' : gState.show ? 'Ẩn dịch' : 'Dịch'}
+        </Text>
+      </Pressable>
+      {!!gState.notice && (
+        <View
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            marginTop: 6,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            borderRadius: 10,
+            backgroundColor: 'rgba(15,23,42,0.94)',
+            width: 240,
+            zIndex: 50,
+          }}
+        >
+          <Text style={{ color: '#FFFFFF', fontSize: 11.5, lineHeight: 16 }}>{gState.notice}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Isolated GPU-native word-by-word component: mounts cleanly only for the active line,
+// uses Animated.View opacity-only (100% Fabric-safe on iOS, zero JS re-renders, 60fps on iPhone 8 Plus)
+const ActiveWordLine = React.memo(function ActiveWordLine({
+  text,
+  lineStart,
+  lineDur,
+  ink,
+  k,
+}: {
+  text: string;
+  lineStart: number;
+  lineDur: number;
+  ink: string | null;
+  k: number;
+}) {
+  const sweep = useRef(new Animated.Value(0)).current;
+  const words = useMemo(() => {
+    const parts = text.split(/\s+/).filter(Boolean);
+    const total = Math.max(1, parts.reduce((sum, w) => sum + w.length, 0));
+    let acc = 0;
+    return parts.map((word) => {
+      const start = acc / total;
+      acc += word.length;
+      const end = acc / total;
+      const s0 = Math.max(0, Math.min(0.95, start - 0.03));
+      const s1 = Math.min(1, Math.max(s0 + 0.03, end));
+      return { word, s0, s1 };
+    });
+  }, [text]);
+
+  const ops = useMemo(
+    () =>
+      words.map((w) =>
+        sweep.interpolate({
+          inputRange: [w.s0, w.s1],
+          outputRange: [0.34, 1],
+          extrapolate: 'clamp',
+        })
+      ),
+    [words, sweep]
+  );
+
+  useEffect(() => {
+    const now =
+      musicSupported && playClock.at
+        ? playClock.t + (playClock.playing ? ((Date.now() - playClock.at) / 1000) * getLiveRate() : 0)
+        : lineStart;
+    const initP = Math.max(0, Math.min(0.98, (now - lineStart) / Math.max(0.5, lineDur)));
+    sweep.setValue(initP);
+    const rate = Math.max(0.5, getLiveRate() || 1);
+    const remMs = Math.max(150, Math.round(((1 - initP) * lineDur * 1000) / rate));
+    const anim = Animated.timing(sweep, {
+      toValue: 1,
+      duration: remMs,
+      easing: Easing.linear,
+      useNativeDriver: USE_NATIVE,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [lineStart, lineDur, sweep]);
+
+  const fontSize = Math.round(30 * k);
+  const lineHeight = Math.round(38 * k);
+  const textColor = ink ?? '#FFFFFF';
+
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      {words.map((w, idx) => (
+        <Animated.View key={idx} style={{ opacity: ops[idx] }}>
+          <Text
+            style={[
+              { fontSize, lineHeight, fontWeight: '800', color: textColor },
+              !ink && {
+                textShadowColor: 'rgba(255,255,255,0.45)',
+                textShadowRadius: 8,
+                textShadowOffset: { width: 0, height: 0 },
+              },
+            ]}
+          >
+            {idx < words.length - 1 ? `${w.word} ` : w.word}
+          </Text>
+        </Animated.View>
+      ))}
+    </View>
+  );
+});
 
 const LyricLine = React.memo(function LyricLine({
   text,
@@ -93,98 +255,23 @@ const LyricLine = React.memo(function LyricLine({
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const wordByWord = state === 'active' && lineStart != null && (lineDur ?? 0) > 0;
-  const [prog, setProg] = useState(0);
-
-  // Smooth 60fps requestAnimationFrame loop ONLY on the single active line (zero re-render on other lines!)
-  useEffect(() => {
-    if (!wordByWord || lineStart == null || !lineDur) {
-      setProg(0);
-      return;
-    }
-    let alive = true;
-    let raf = 0;
-    let lastDrawn = -1;
-    const step = () => {
-      if (!alive) return;
-      if (AppState.currentState === 'active') {
-        const now =
-          musicSupported && playClock.at
-            ? playClock.t + (playClock.playing ? ((Date.now() - playClock.at) / 1000) * getLiveRate() : 0)
-            : lineStart;
-        const pVal = Math.max(0, Math.min(1, (now - lineStart) / lineDur));
-        // Only trigger React update when progress visibly advances (~1.2% step = silky smooth, low CPU)
-        if (Math.abs(pVal - lastDrawn) >= 0.012 || (pVal >= 1 && lastDrawn < 1)) {
-          lastDrawn = pVal;
-          setProg(pVal);
-        }
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
-    };
-  }, [wordByWord, lineStart, lineDur]);
-
   const ink = useInk();
   const base = ink ? { color: inkA(ink, state === 'browse' ? 0.5 : 0.3) } : state === 'browse' ? styles.browse : styles.dim;
   const on = ink ? { color: ink } : styles.active;
   const k = React.useContext(ScaleCtx);
   const size = k === 1 ? null : { fontSize: Math.round(30 * k), lineHeight: Math.round(38 * k) };
 
-  const tokens = useMemo(() => {
-    if (!wordByWord) return null;
-    const parts = text.split(/(\s+)/).filter((part) => part.length > 0);
-    const totalChars = Math.max(1, parts.reduce((sum, part) => sum + (part.trim() ? part.length : 0), 0));
-    let acc = 0;
-    return parts.map((part) => {
-      const len = part.trim() ? part.length : 0;
-      const start = acc / totalChars;
-      acc += len;
-      const end = acc / totalChars;
-      return { part, start, end, isSpace: !part.trim() };
-    });
-  }, [text, wordByWord]);
-
   const transColor = ink
-    ? inkA(ink, lit ? 0.8 : 0.38)
+    ? inkA(ink, lit ? 0.82 : 0.38)
     : lit
-    ? 'rgba(255,255,255,0.84)'
+    ? 'rgba(255,255,255,0.85)'
     : 'rgba(255,255,255,0.38)';
 
   return (
     <View>
       <View>
-        {wordByWord && tokens ? (
-          <Text
-            style={[styles.line, size]}
-            onTextLayout={onWidth ? (e) => onWidth(Math.max(0, ...e.nativeEvent.lines.map((l) => l.width))) : undefined}
-          >
-            {tokens.map((tk, idx) => {
-              if (tk.isSpace) return <Text key={idx}>{tk.part}</Text>;
-              const span = Math.max(0.06, tk.end - tk.start);
-              // Overlapping soft wave so each word glides smoothly from dim to bright like Apple Music Sing
-              const raw = (prog - tk.start + span * 0.25) / (span * 1.25);
-              const clamped = Math.max(0, Math.min(1, raw));
-              const eased = clamped * clamped * (3 - 2 * clamped);
-              const alpha = 0.30 + 0.70 * eased;
-              const color = ink ? inkA(ink, alpha) : `rgba(255,255,255,${alpha.toFixed(2)})`;
-              const glow =
-                !ink && eased > 0.2
-                  ? {
-                      textShadowColor: `rgba(255,255,255,${(0.55 * eased).toFixed(2)})`,
-                      textShadowRadius: Math.round(4 + 9 * eased),
-                      textShadowOffset: { width: 0, height: 0 },
-                    }
-                  : undefined;
-              return (
-                <Text key={idx} style={[{ color }, glow]}>
-                  {tk.part}
-                </Text>
-              );
-            })}
-          </Text>
+        {wordByWord && lineStart != null && lineDur ? (
+          <ActiveWordLine text={text} lineStart={lineStart} lineDur={lineDur} ink={ink} k={k} />
         ) : (
           <>
             <KText
@@ -454,6 +541,10 @@ function LyricsViewInner({
     setTransMap(cached ?? null);
   }, [cacheKey, rows]);
 
+  useEffect(() => {
+    emitGemini({ show: showTrans, loading: translating, notice: transNotice, hasLyrics: rows.length > 0 });
+  }, [showTrans, translating, transNotice, rows.length]);
+
   const handleGeminiTranslate = async () => {
     if (translating) return;
     if (transMap && Object.keys(transMap).length > 0) {
@@ -558,6 +649,16 @@ function LyricsViewInner({
     }
   };
 
+  const triggerRef = useRef(handleGeminiTranslate);
+  triggerRef.current = handleGeminiTranslate;
+  useEffect(() => {
+    const fn = () => triggerRef.current();
+    gTrigger = fn;
+    return () => {
+      if (gTrigger === fn) gTrigger = null;
+    };
+  }, []);
+
   const scrollToLine = (i: number, animated: boolean) => {
     const y = ys.current[i];
     if (y == null || !h) return false;
@@ -647,65 +748,6 @@ function LyricsViewInner({
   return (
     // Khung lời rộng ra hai bên GLOW px (nội dung lùi vào lại đúng bằng chừng đó) để quầng sáng ở mép trái/phải không bị cắt
     <View style={{ flex: 1, marginHorizontal: -GLOW }}>
-      {/* Thanh nút dịch Gemini nằm gọn phía trên khung lời — không đè chữ, không bị che ở mọi kiểu player */}
-      <View
-        style={{
-          paddingTop: !fade ? 68 : 2,
-          paddingBottom: 6,
-          paddingHorizontal: GLOW,
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: 8,
-          zIndex: 30,
-        }}
-      >
-        {!!transNotice && (
-          <View
-            style={{
-              flex: 1,
-              paddingHorizontal: 10,
-              paddingVertical: 5,
-              borderRadius: 10,
-              backgroundColor: 'rgba(15,23,42,0.9)',
-            }}
-          >
-            <Text numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 11.5, lineHeight: 15 }}>
-              {transNotice}
-            </Text>
-          </View>
-        )}
-        <Pressable
-          onPress={handleGeminiTranslate}
-          hitSlop={8}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 5,
-            paddingHorizontal: 11,
-            paddingVertical: 5,
-            borderRadius: 999,
-            backgroundColor: showTrans
-              ? 'rgba(255,255,255,0.28)'
-              : ink
-              ? 'rgba(0,0,0,0.14)'
-              : 'rgba(15,23,42,0.52)',
-            borderWidth: 1,
-            borderColor: ink ? inkA(ink, 0.22) : 'rgba(255,255,255,0.26)',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          {translating ? (
-            <ActivityIndicator size="small" color={ink ?? '#FFFFFF'} />
-          ) : (
-            <Ionicons name="sparkles" size={13} color={ink ?? '#FFFFFF'} />
-          )}
-          <Text style={{ color: ink ?? '#FFFFFF', fontSize: 12, fontWeight: '700' }}>
-            {translating ? 'Đang dịch…' : showTrans ? 'Ẩn dịch' : 'Dịch Gemini'}
-          </Text>
-        </Pressable>
-      </View>
-
       {/* Mép trên và mép dưới của khung lời mờ dần (chữ tan dần khi trôi ra khỏi khung, không bị cắt ngang) */}
       <MaskedView
         style={{ flex: 1 }}
