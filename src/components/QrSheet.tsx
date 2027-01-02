@@ -70,7 +70,7 @@ function QrCard() {
   const acc = currentAccount();
   const look = usePopLook();
   const link = acc?.id ? userLink(acc.id) : '';
-  const code = acc ? `zyx/${acc.username}` : '';
+  const code = acc ? `mochi/${acc.username}` : '';
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
