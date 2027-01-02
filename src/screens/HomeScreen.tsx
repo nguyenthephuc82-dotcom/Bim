@@ -1014,7 +1014,7 @@ export function HomeScreen() {
 
   // Portrait: the Live / Song / Feed bar floats over the list (HomeSwitcher); the header keeps an empty slot for it and
   // tells it where that slot is. Landscape: the bar sits in the left column like any other row
-  const openSupport = useCallback(() => push({ type: 'support' }), [push]);
+  const openSupport = useCallback(() => {}, []);
   const header = (from: 'up' | 'left') => (
     <Animated.View
       entering={enter(0, from)}
@@ -1095,9 +1095,10 @@ export function HomeScreen() {
   // changes (05/12: Community used its own list, so the header was built again and slid in with it — the buttons glitched).
   // For You and Rooms sit under the header; Community's posts are the list's rows
   const forYouShown = !community && !rooms;
+  const origamiPad = !landscape && theme.preset.startsWith('origami_') ? 185 : 0;
   const forYouBodyEl = (
     <View pointerEvents={forYouShown ? 'auto' : 'none'} accessibilityElementsHidden={!forYouShown} importantForAccessibility={forYouShown ? 'auto' : 'no-hide-descendants'} style={forYouShown ? undefined : TUCKED}>
-    <Animated.View style={swapStyle}>
+    <Animated.View style={[swapStyle, origamiPad ? { paddingTop: origamiPad } : null]}>
       {offline && (
         <View style={{ marginBottom: 30 }}>
           <Downloaded />

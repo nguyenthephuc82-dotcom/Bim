@@ -13,7 +13,8 @@ import React from 'react';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Image } from '../components/kit/Img';
 import { useActionSheet } from '../components/ActionSheet';
-import { Text } from '../components/T';
+import { Text, TextInput } from '../components/T';
+import { kvGet, kvSet } from '../data/db';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useRotateEnter } from '../components/rotateEnter';
 import { useTheme } from '../theme/ThemeProvider';
@@ -212,6 +213,43 @@ export function SettingsScreen({ asPage = false }: { asPage?: boolean }) {
     </View>
   );
 
+  const [geminiKey, setGeminiKey] = React.useState(() => kvGet<string>('mochi.geminiKey') ?? '');
+  const onGeminiKey = (v: string) => {
+    setGeminiKey(v);
+    kvSet('mochi.geminiKey', v.trim());
+  };
+  const geminiGroup = (
+    <Group label="Gemini AI (Dịch lời bài hát)" color={GROUP_COLORS.sky}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <IconTile name="sparkles" />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: text, fontSize: 15, fontWeight: '600' }}>Gemini API Key</Text>
+            <Text style={{ color: textSecondary, fontSize: 12 }}>Dịch lời theo ngữ cảnh cả bài (lấy free tại aistudio.google.com)</Text>
+          </View>
+          {geminiKey.trim().length > 10 && <Ionicons name="checkmark-circle" size={18} color="#22C55E" />}
+        </View>
+        <TextInput
+          value={geminiKey}
+          onChangeText={onGeminiKey}
+          placeholder="Dán API key (AIza...) vào đây"
+          placeholderTextColor={textSecondary}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry={false}
+          style={{
+            color: text,
+            fontSize: 13,
+            paddingHorizontal: 12,
+            paddingVertical: 9,
+            borderRadius: 10,
+            backgroundColor: theme.colors.glassTint === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+          }}
+        />
+      </View>
+    </Group>
+  );
+
   const haptics = useHaptics();
   // Listening: listening history (museum), Spotify import
   const playback = (
@@ -246,7 +284,7 @@ export function SettingsScreen({ asPage = false }: { asPage?: boolean }) {
       {/* Only the admin account sees this (the server also refuses everyone else) */}
       {isAdmin && <Row first={!IS_LAB} left={<IconTile name="shield-checkmark" />} title="Admin" hint="Devices, health, logs" onPress={() => push({ type: 'admin' })} right={<Chevron />} />}
       {/* Tap to share / copy it (handy when reporting a bug) */}
-      <Row first={!IS_LAB && !isAdmin} left={<IconTile name="information-circle" />} title={t('settings.version')} hint={versionText || '…'} onPress={() => versionText && Share.share({ message: `ZYX ${versionText}` }).catch(() => {})} />
+      <Row first={!IS_LAB && !isAdmin} left={<IconTile name="information-circle" />} title={t('settings.version')} hint={versionText || '…'} onPress={() => versionText && Share.share({ message: `MochiMusic ${versionText}` }).catch(() => {})} />
     </Group>
   );
 
@@ -306,6 +344,7 @@ export function SettingsScreen({ asPage = false }: { asPage?: boolean }) {
         right={
           <>
             {supportCard}
+            {geminiGroup}
             {playback}
             {privacy}
             {help}
@@ -337,6 +376,7 @@ export function SettingsScreen({ asPage = false }: { asPage?: boolean }) {
         {syncRow}
         {appearance}
         {supportCard}
+        {geminiGroup}
         {playback}
         {/* below the first screen: built once the page has slid in, so it starts to move sooner (23/12) */}
         {entered && privacy}
