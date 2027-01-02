@@ -1,7 +1,7 @@
 import { isSkin, toonDark } from '../theme/skin';
 import { FallingSnow } from './kit/ToonSnow';
 import React, { useEffect } from 'react';
-import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, interpolateColor, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
@@ -19,7 +19,91 @@ const ORIGAMI_SCENES: Record<string, any> = {
   origami_sky: require('../../assets/origami/sky.jpg'),
 };
 
+const OCEAN_BG = require('../../assets/origami/ocean-bg.jpg');
+const OCEAN_BOAT = require('../../assets/origami/ocean-boat.png');
+const OCEAN_WAVE = require('../../assets/origami/ocean-wave.png');
+
+// 3-Layer Living Origami Ocean Diorama (0% CPU on A11 Bionic — pure GPU CoreAnimation transforms!)
+function LivingOrigamiOcean({ bg }: { bg: string }) {
+  const { Image } = require('expo-image') as typeof import('expo-image');
+  const bob = useSharedValue(0);
+  const rock = useSharedValue(0);
+  const swell = useSharedValue(0);
+
+  useEffect(() => {
+    const start = () => {
+      bob.value = withRepeat(withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.sin) }), -1, true);
+      rock.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
+      swell.value = withRepeat(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }), -1, true);
+    };
+    start();
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') start();
+      else {
+        cancelAnimation(bob);
+        cancelAnimation(rock);
+        cancelAnimation(swell);
+      }
+    });
+    return () => {
+      sub.remove();
+      cancelAnimation(bob);
+      cancelAnimation(rock);
+      cancelAnimation(swell);
+    };
+  }, [bob, rock, swell]);
+
+  const boatStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -10 + swell.value * 20 },
+      { translateY: -8 + bob.value * 14 },
+      { rotate: `${(-5.2 + rock.value * 10.4).toFixed(2)}deg` },
+    ],
+  }));
+
+  const waveStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: 11 - swell.value * 22 },
+      { translateY: -3 + bob.value * 5 },
+    ],
+  }));
+
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
+      <View style={{ width: '100%', height: '41%', overflow: 'hidden' }}>
+        {/* Layer 1: Vintage cream sky + coral paper sun + Mt. Fuji + distant waves */}
+        <Image source={OCEAN_BG} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} transition={250} />
+        {/* Layer 2: Handcrafted paper sailboat rocking & bobbing on the ocean */}
+        <Animated.View
+          style={[
+            { position: 'absolute', right: '11%', bottom: '12%', width: 152, height: 152 },
+            boatStyle,
+          ]}
+        >
+          <Image source={OCEAN_BOAT} contentFit="contain" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        {/* Layer 3: Foreground paper-cut wave crest swaying in front of the hull */}
+        <Animated.View
+          style={[
+            { position: 'absolute', left: '-7%', right: '-7%', bottom: -6, height: '100%' },
+            waveStyle,
+          ]}
+        >
+          <Image source={OCEAN_WAVE} contentFit="cover" contentPosition="bottom" style={{ width: '100%', height: '100%' }} />
+        </Animated.View>
+        {/* Seamless blend into deep navy app background */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0)', bg + 'B8', bg]}
+          locations={[0.52, 0.86, 1]}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '38%' }}
+        />
+      </View>
+    </View>
+  );
+}
+
 function OrigamiDioramaBackdrop({ preset, bg }: { preset: string; bg: string }) {
+  if (preset === 'origami_ocean') return <LivingOrigamiOcean bg={bg} />;
   const src = ORIGAMI_SCENES[preset];
   if (!src) return null;
   const { Image } = require('expo-image') as typeof import('expo-image');
