@@ -153,7 +153,7 @@ export function EditProfileScreen() {
             <Text numberOfLines={1} style={{ color: text, fontSize: 20, fontWeight: '800' }}>
               {n || profile.name} <Text style={{ color: textSecondary, fontSize: 20, fontWeight: '800' }}>#{tag || profile.tag}</Text>
             </Text>
-            {!!acc && <Text numberOfLines={1} style={{ color: textSecondary, fontSize: 12, marginTop: 2 }}>zyx/{code}</Text>}
+            {!!acc && <Text numberOfLines={1} style={{ color: textSecondary, fontSize: 12, marginTop: 2 }}>mochi/{code}</Text>}
           </View>
         </View>
 
@@ -186,7 +186,7 @@ export function EditProfileScreen() {
                   <Text style={{ color: textSecondary, fontSize: 12 }}>{`${code.length} / 20`}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={{ color: textSecondary, fontSize: 16, fontWeight: '700' }}>zyx/</Text>
+                  <Text style={{ color: textSecondary, fontSize: 16, fontWeight: '700' }}>mochi/</Text>
                   <TextInput value={code} onChangeText={(v) => setCode(cleanUsername(v))} maxLength={20} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={save} style={[styles.input, { flex: 1, color: text }]} />
                 </View>
               </View>

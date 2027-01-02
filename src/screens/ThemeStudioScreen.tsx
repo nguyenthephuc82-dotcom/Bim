@@ -222,6 +222,56 @@ export function ThemeStudioScreen() {
         {/* 23/12: the styles stand on a shelf (it replaced a one-row switch that five styles no longer fitted). Each style
             keeps its own options, and only the one in use shows them */}
         <ThemeShelf bleed={PAD} dark={shelfDark} room={height - pad.top - 8 - 42 - pad.bottom - pad.endPadding}>
+        {/* MochiMusic: Cho phép chọn 5 nền Origami 3D động ngay cả ở Pop, Dot, Material, Minimal, Cartoon */}
+        {theme.style !== 'glass' && theme.style !== 'haze' && (
+          <View style={{ marginTop: 14, marginBottom: 8 }}>
+            <Text style={[styles.section, { color: text }]}>Nền Origami 3D động</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
+              {(['origami_bamboo', 'origami_ocean', 'origami_city', 'origami_desert', 'origami_sky'] as ThemePresetId[]).map((id) => (
+                <GlassTile
+                  key={id}
+                  id={id}
+                  size={tile}
+                  selected={!hasMedia && theme.preset === id}
+                  onPress={(e) => {
+                    if (hasMedia) setBackground({ type: 'preset' });
+                    changePreset(id, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
+                  }}
+                />
+              ))}
+              <Tap
+                kind="button"
+                radius={14}
+                onPress={(e) => {
+                  if (hasMedia) setBackground({ type: 'preset' });
+                  changePreset(systemPreset(scheme), { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }, true);
+                }}
+                style={{ width: tile, alignItems: 'center' }}
+              >
+                <View
+                  style={[
+                    styles.tileBox,
+                    {
+                      width: tile,
+                      height: tile,
+                      backgroundColor: theme.colors.surface,
+                      borderColor: !theme.preset.startsWith('origami_') ? accent : border,
+                      borderWidth: !theme.preset.startsWith('origami_') ? 2.5 : StyleSheet.hairlineWidth,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    },
+                  ]}
+                >
+                  <Ionicons name="close-circle-outline" size={26} color={textSecondary} />
+                </View>
+                <Text numberOfLines={1} style={[styles.tileName, { color: !theme.preset.startsWith('origami_') ? text : textSecondary }]}>
+                  Tắt nền
+                </Text>
+              </Tap>
+            </View>
+          </View>
+        )}
+
         {theme.style === 'pop' ? (
           <PopPane />
         ) : theme.style === 'cartoon' ? (
