@@ -86,7 +86,7 @@ export async function findByCode(code: string): Promise<ProfileCard | null> {
   const raw = code.trim();
   const link = raw.match(/^zyx:\/\/u\/([0-9a-f-]{36})/i);
   if (link) return getProfileCard(link[1]);
-  const u = raw.toLowerCase().replace(/^zyx\//, '').replace(/^@/, '');
+  const u = raw.toLowerCase().replace(/^(?:mochi|zyx)\//, '').replace(/^@/, '');
   if (!/^[a-z0-9_.]{3,20}$/.test(u)) return null;
   const { data, error } = await sb().rpc('user_by_username', { p_username: u });
   if (error) throw error;
