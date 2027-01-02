@@ -25,7 +25,7 @@ import { Text } from '../components/T';
 import { DOTS, PlayerDots } from '../components/MoreDots';
 import { Tap } from '../components/Tap';
 import { SmartImage } from '../components/Cover';
-import { LyricsView } from '../components/LyricsView';
+import { GeminiTranslateBtn, LyricsView } from '../components/LyricsView';
 import { PlayPauseGlyph, SkipGlyph } from '../components/PlayerIcons';
 import { QueueSheet } from '../components/QueueSheet';
 import { useSoundSheet } from '../components/SoundSheet';
@@ -423,10 +423,13 @@ export function FrameNowPlaying({
       {/* beside the small cover: the artist, the song's name under it, and the brackets that bring the cover back */}
       <CloseZone>
         <Animated.View collapsable={false} pointerEvents={full ? 'auto' : 'none'} accessibilityElementsHidden={!full} importantForAccessibility={full ? 'auto' : 'no-hide-descendants'} style={[styles.beside, { left: EDGE + SMALL + 12, right: land ? wordsRight + 88 : 12 + 88, top: cornerTop, height: SMALL }, nameIn]}>
-          <Pressable onPress={() => open(false)} style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={{ color: SOFT, fontSize: 14, fontWeight: '500' }}>{artist}</Text>
-            <Text numberOfLines={longBeside ? 2 : 1} style={{ color: '#FFFFFF', fontSize: longBeside ? 14.5 : 18, lineHeight: longBeside ? 18 : undefined, fontWeight: '700', marginTop: 1 }}>{title}</Text>
-          </Pressable>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable onPress={() => open(false)} style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={{ color: SOFT, fontSize: 14, fontWeight: '500' }}>{artist}</Text>
+              <Text numberOfLines={longBeside ? 2 : 1} style={{ color: '#FFFFFF', fontSize: longBeside ? 14.5 : 18, lineHeight: longBeside ? 18 : undefined, fontWeight: '700', marginTop: 1 }}>{title}</Text>
+            </Pressable>
+            <GeminiTranslateBtn compact />
+          </View>
         </Animated.View>
       </CloseZone>
       <Animated.View pointerEvents={full ? 'auto' : 'none'} accessibilityElementsHidden={!full} importantForAccessibility={full ? 'auto' : 'no-hide-descendants'} style={[{ position: 'absolute', right: land ? wordsRight + 36 : 12 + 44, top: headTop }, late]}>
@@ -454,9 +457,12 @@ export function FrameNowPlaying({
       <Animated.View pointerEvents="none" style={[styles.times, { left: stageX + 2, width: S - 4, top: stageTop + S + 5 }, early]}>
         <Times duration={duration} />
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[land ? { position: 'absolute', left: wordsLeft, right: wordsRight + 88, top: headTop + 2 } : { position: 'absolute', left: long ? 18 : 28, right: long ? 18 : 28, top: stageTop + S + (long && longSize < twoLines ? 30 : 26) }, nameOut]}>
+      <Animated.View pointerEvents={full ? 'none' : 'box-none'} style={[land ? { position: 'absolute', left: wordsLeft, right: wordsRight + 88, top: headTop + 2 } : { position: 'absolute', left: long ? 18 : 24, right: long ? 18 : 24, top: stageTop + S + (long && longSize < twoLines ? 30 : 26) }, nameOut]}>
         {land ? <Text numberOfLines={1} style={{ color: SOFT, fontSize: 15, fontWeight: '500' }}>{artist}</Text> : null}
-        <Text numberOfLines={long ? 2 : 1} adjustsFontSizeToFit={!long} minimumFontScale={0.72} style={[styles.title, land && { textAlign: 'left', fontSize: 23, lineHeight: 30 }, long && { fontSize: longSize, lineHeight: Math.round(longSize * 1.26) }]}>{title}</Text>
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: land ? 'flex-start' : 'center', gap: 10 }}>
+          <Text numberOfLines={long ? 2 : 1} adjustsFontSizeToFit={!long} minimumFontScale={0.72} style={[styles.title, { flexShrink: 1 }, land && { textAlign: 'left', fontSize: 23, lineHeight: 30 }, long && { fontSize: longSize, lineHeight: Math.round(longSize * 1.26) }]}>{title}</Text>
+          <GeminiTranslateBtn compact />
+        </View>
       </Animated.View>
 
       <Animated.View pointerEvents={full ? 'none' : 'auto'} style={[{ position: 'absolute', left: wordsLeft, right: wordsRight, top: wordsTop, height: wordsH }, smallWords]}>

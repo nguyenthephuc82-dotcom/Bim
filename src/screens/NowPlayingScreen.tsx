@@ -18,7 +18,7 @@ import { useContentInsets } from '../components/FloatingDock';
 import { Cover, SmartImage } from '../components/Cover';
 import { CloseZone, usePlayerTransition, RestingPlayer } from '../components/PlayerTransition';
 import { Slider } from '../components/Slider';
-import { LyricsView } from '../components/LyricsView';
+import { GeminiTranslateBtn, LyricsView } from '../components/LyricsView';
 import { useLyrics } from '../music/lyrics';
 import { audio, musicSupported } from '../music/lazy';
 import { QueueSheet, useQueueOpen } from '../components/QueueSheet';
@@ -838,7 +838,7 @@ function ClassicNowPlaying({ onClose }: { onClose: () => void }) {
     measured.value = 1;
   };
   const floatStyle = useAnimatedStyle(() => ({
-    opacity: measured.value,
+    opacity: measured.value * (1 - fp.value),
     transform: [
       { translateX: interpolate(lp.value, [0, 1], [ax.value, lx.value]) },
       { translateY: interpolate(lp.value, [0, 1], [ay.value, ly.value]) },
@@ -1341,6 +1341,7 @@ function ClassicNowPlaying({ onClose }: { onClose: () => void }) {
                   updatePos();
                 }}
               />
+              {showLyrics && <GeminiTranslateBtn ink={LIGHT ? FG : undefined} />}
             </View>
           </View></CloseZone>
           </RAnimated.View>
@@ -1377,7 +1378,8 @@ function ClassicNowPlaying({ onClose }: { onClose: () => void }) {
                   updatePos();
                 }}
               />
-              <RAnimated.View style={[{ flexDirection: 'row', gap: 8 }, infoBtnsStyle]} pointerEvents={showLyrics ? 'none' : 'auto'}>
+              <RAnimated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, infoBtnsStyle]} pointerEvents={showLyrics ? 'none' : 'auto'}>
+                <GeminiTranslateBtn ink={LIGHT ? FG : undefined} compact />
                 {SaveButton}
                 {MoreButtonFlat}
               </RAnimated.View>
