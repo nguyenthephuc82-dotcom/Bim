@@ -161,21 +161,33 @@ const ActiveWordLine = React.memo(function ActiveWordLine({
       const start = acc / total;
       acc += word.length;
       const end = acc / total;
-      const s0 = Math.max(0, Math.min(0.95, start - 0.03));
-      const s1 = Math.min(1, Math.max(s0 + 0.03, end));
-      return { word, s0, s1 };
+      // Strictly monotonic [s0 < mid < s1] for Apple Music Sing bounce wave
+      const s0 = Math.max(0, Math.min(0.9, start - 0.02));
+      const s1 = Math.min(1, Math.max(s0 + 0.08, end + 0.03));
+      const mid = (s0 + s1) / 2;
+      return { word, s0, mid, s1 };
     });
   }, [text]);
 
-  const ops = useMemo(
+  const anims = useMemo(
     () =>
-      words.map((w) =>
-        sweep.interpolate({
-          inputRange: [w.s0, w.s1],
-          outputRange: [0.34, 1],
+      words.map((w) => ({
+        opacity: sweep.interpolate({
+          inputRange: [w.s0, w.mid, w.s1],
+          outputRange: [0.34, 1, 1],
           extrapolate: 'clamp',
-        })
-      ),
+        }),
+        translateY: sweep.interpolate({
+          inputRange: [w.s0, w.mid, w.s1],
+          outputRange: [0, -6, 0],
+          extrapolate: 'clamp',
+        }),
+        scale: sweep.interpolate({
+          inputRange: [w.s0, w.mid, w.s1],
+          outputRange: [1, 1.08, 1],
+          extrapolate: 'clamp',
+        }),
+      })),
     [words, sweep]
   );
 
@@ -199,19 +211,25 @@ const ActiveWordLine = React.memo(function ActiveWordLine({
   }, [lineStart, lineDur, sweep]);
 
   const fontSize = Math.round(30 * k);
-  const lineHeight = Math.round(38 * k);
+  const lineHeight = Math.round(40 * k);
   const textColor = ink ?? '#FFFFFF';
 
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingTop: 6 }}>
       {words.map((w, idx) => (
-        <Animated.View key={idx} style={{ opacity: ops[idx] }}>
+        <Animated.View
+          key={idx}
+          style={{
+            opacity: anims[idx].opacity,
+            transform: [{ translateY: anims[idx].translateY }, { scale: anims[idx].scale }],
+          }}
+        >
           <Text
             style={[
               { fontSize, lineHeight, fontWeight: '800', color: textColor },
               !ink && {
-                textShadowColor: 'rgba(255,255,255,0.45)',
-                textShadowRadius: 8,
+                textShadowColor: 'rgba(255,255,255,0.5)',
+                textShadowRadius: 10,
                 textShadowOffset: { width: 0, height: 0 },
               },
             ]}
